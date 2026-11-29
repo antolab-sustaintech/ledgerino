@@ -1,0 +1,354 @@
+schema_version: 1
+tax_year: 2027
+basis: provisional
+rules:
+  irpef.brackets:
+    description: Progressive IRPEF brackets and rates.
+    value: null
+    unit: brackets
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 official brackets or explicitly carry forward the reviewed 2026 brackets as an assumption.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  irpef.detrazioni:
+    description: Detrazioni applicable to the user's direct tax position.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 detrazioni or explicitly carry forward reviewed 2026 values.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  irpef.deductions_and_limits:
+    description: Income deductions and limitations relevant to the professional projection.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 deductions, caps, phase-outs, and ordering rules or explicitly carry forward reviewed 2026 rules.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  irpef.high_income_interactions:
+    description: High-income interactions affecting deductions or detrazioni.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 high-income limitations and their interaction order.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  addizionali.regional:
+    description: Regional addizionale rates, bases, thresholds, and acconti.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 regional addizionale rules for the user's Regione.
+    source:
+      authority: Regione and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  addizionali.municipal:
+    description: Municipal addizionale rates, bases, thresholds, and acconti.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 municipal addizionale rules for the user's Comune.
+    source:
+      authority: Comune and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  inps.gestione_separata:
+    description: Gestione Separata applicability, base, rates, ceiling, and deductibility.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 Gestione Separata rules or explicitly carry forward reviewed 2026 values.
+    source:
+      authority: INPS and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  inps.saldo_and_acconti:
+    description: Gestione Separata saldo and acconto mechanics and dates.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 saldo and 2028 acconto mechanics, bases, rates, and payment dates.
+    source:
+      authority: INPS
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  iva.periodicity_and_deadlines:
+    description: IVA periodicity, eligibility, liquidations, and payment dates.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 IVA eligibility, liquidation dates, and payment conventions.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  iva.credit_carry_forward_or_refund:
+    description: Treatment of IVA credits, carry-forward, use, and refunds.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 conditions and methods for using, carrying forward, or refunding IVA credits.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  iva.rounding_and_payment:
+    description: IVA liquidation and payment rounding policies.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 IVA liquidation, rounding, credit, and payment conventions.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  iva.december_acconto:
+    description: December IVA acconto methods, bases, and interaction with credits.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm the 2027 December IVA acconto methods, base, rates, and payment date.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  eu_b2b_services.treatment:
+    description: Supported EU B2B professional-services place-of-supply and invoice treatment.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 place-of-supply and invoice treatment or explicitly carry forward reviewed 2026 rules.
+    source:
+      authority: Agenzia delle Entrate and EU official sources
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  eu_b2b_services.bollo:
+    description: Bollo treatment for supported EU B2B service invoices.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 bollo treatment for supported EU B2B service invoices.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  eu_b2b_services.reporting:
+    description: VIES and Intrastat obligations and deadlines for supported EU B2B services.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 VIES and Intrastat obligations, thresholds, frequencies, and deadlines.
+    source:
+      authority: Agenzia delle Entrate and ISTAT
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  ritenuta.applicability_and_base:
+    description: Ritenuta applicability, rate, and base for each supported invoice case.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 ritenuta applicability, rate, base, and cash handling.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  cassa_rivalsa.applicability_and_base:
+    description: Cassa rivalsa applicability, rate, base, and income treatment.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 cassa rivalsa applicability, rate, base, and income treatment.
+    source:
+      authority: Ente previdenziale and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  bollo.domestic_applicability:
+    description: Bollo applicability and amount for supported domestic invoices.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 domestic bollo applicability, threshold, amount, and cash treatment.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  expenses.category_treatment:
+    description: Supported expense deductibility and IVA recovery treatment.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 expense treatments or explicitly carry forward reviewed 2026 rules.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  assets.immediate_expensing:
+    description: Eligibility and limits for immediate expensing of business assets.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 immediate-expensing rules.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  assets.depreciation:
+    description: Depreciation coefficients, first-year reduction, and timing.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 depreciation rules or explicitly carry forward reviewed 2026 rules.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  acconti.irpef_addizionali:
+    description: IRPEF and addizionali saldo/acconti methods, rates, and dates.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027/2028 saldo and acconto methods, rates, thresholds, and dates.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  irap.applicability:
+    description: IRAP applicability for the user's activity.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 IRAP applicability for the user's activity.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  impatriati.eligibility:
+    description: Regime impatriati eligibility and duration.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm 2027 impatriati eligibility/duration for the user.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  impatriati.direct_tax_treatment:
+    description: Regime impatriati direct-tax inclusion percentage, cap, and interactions.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_2026_review
+    to_verify: true
+    question: Confirm the 2027 impatriati treatment and explicitly whether INPS or IVA changes.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null

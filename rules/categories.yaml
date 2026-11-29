@@ -1,0 +1,132 @@
+schema_version: 1
+categories:
+  software_saas:
+    label: Software and SaaS
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm deductibility and IVA recovery for software subscriptions and perpetual licences.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  computers_equipment:
+    label: Computers and equipment
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: either
+    status: provisional
+    to_verify: true
+    question: Confirm immediate-expensing eligibility, depreciation, mixed use, and IVA recovery.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  furniture:
+    label: Furniture
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: capitalize
+    status: provisional
+    to_verify: true
+    question: Confirm depreciation coefficient, first-year treatment, mixed use, and IVA recovery.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  mobile_phone:
+    label: Mobile phone and connectivity
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm business-use, deductibility, and IVA recovery treatment.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  coworking:
+    label: Coworking and office rent
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm deductibility, IVA recovery, and any withholding or contract requirements.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  home_office:
+    label: Home-office costs
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm the supported home-office method, calculation base, caps, and IVA treatment.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  meals_hotels:
+    label: Meals and hotels
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm deductibility caps, representation rules, IVA recovery, and payment evidence.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  car:
+    label: Vehicle costs
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: either
+    status: provisional
+    to_verify: true
+    question: Confirm the applicable vehicle deductibility, IVA recovery, caps, and asset treatment.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  training:
+    label: Training and professional development
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm deductibility and IVA recovery by training type and business relevance.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null
+  commercialista_fees:
+    label: Commercialista and professional fees
+    iva_detraibile_pct: null
+    deducibile_pct: null
+    asset_treatment_suggestion: expense
+    status: provisional
+    to_verify: true
+    question: Confirm deductibility, IVA recovery, ritenuta, and cash timing.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      retrieved_at: null

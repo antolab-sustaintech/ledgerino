@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ledgerino"
+version = "0.1.0"
+description = "Local-first shadow ledger and cash planner for an Italian freelance p.IVA"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "PyYAML>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+]
+
+[project.scripts]
+ledgerino-rules = "tools.rules_audit:main"
+ledgerino-traceability = "tools.traceability_audit:main"
+
+[tool.setuptools]
+py-modules = ["rulebook"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["engine*", "db*", "tools*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]

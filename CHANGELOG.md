@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to Ledgerino are documented here.
+
+This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is zero, the public interface and persisted schema may still change between minor releases.
+
+## [Unreleased]
+
+### Planned
+
+- Derive annual cash-basis professional income and deductible expenses from ledger records.
+- Add INPS and IRPEF saldo/acconti calculations with payment dates.
+- Add regional and municipal addizionali, ritenute, credits, and baseline/impatriati scenarios.
+- Add IVA December acconto, annual return, and F24 reconciliation.
+- Integrate tax liabilities and reserves into the cash calendar and required-invoicing solver.
+- Add the Streamlit UI and commercialista export packet.
+
+## [0.1.0] - 2026-11-29
+
+### Added
+
+- Local SQLite shadow ledger for invoices, invoice lines, partial receipts, expenses, expense payments, fixed-cost schedules, opening cash, owner draws, tax payments, scenarios, assumptions, and aggregate PG inputs.
+- Exact integer-cent money primitives, contextual rounding helpers, immutable domain models, and explainable calculation traces.
+- Numbered SQL migrations with ordering checks, checksums, and transactional application.
+- Deterministic pre-tax monthly cash calendar with actual/forecast separation, inclusive recurrence expansion, short-month handling, and owner-draw tracking.
+- Thin raw-table CSV ledger export.
+- Source-gated 2026 tax rules with typed validation before calculation activation.
+- Progressive 2026 IRPEF calculation, self-employment detrazione, and explicit rejection above the unreviewed high-income boundary.
+- 2026 Gestione Separata professional contribution calculation with sourced rate and ceiling.
+- Core direct-tax projection ordering INPS before IRPEF and deducting the INPS contribution from the IRPEF base.
+- Monthly and quarterly IVA liquidations with output/input IVA, credit carry-forward, quarterly 1% interest, and nominal payment deadlines.
+- Structured rule audit with unresolved-rule reporting, research briefs, source metadata, and explicit carry-forward checks.
+- Machine-checked traceability between assumptions, rules, code symbols, pytest nodes, and documentation anchors.
+- Engine purity tests against clock, I/O, framework, network, filesystem, database, and binary-float access.
+- Reproducible development setup through `pyproject.toml`, pinned `requirements-dev.txt`, and project documentation.
+
+### Security
+
+- Local-first operation with no network access from the engine.
+- Financial records remain in the local SQLite database and local CSV export.
+- Rule audits operate offline; no customer or financial data is sent externally.
+
+### Notes
+
+- Ledgerino is not an official accounting system, e-invoicing product, tax return, or source of tax advice.
+- Current 2026 tax calculations use `official_source_checked` rules but still require commercialista confirmation.
+- No Streamlit UI, bank import, FatturaPA/PDF/OCR ingestion, required-invoicing solver, or official filing integration exists yet.
+- Unsupported cross-border, credit-note, high-income, IVA acconto, refund, and reaction-timing cases fail explicitly or carry visible warnings.

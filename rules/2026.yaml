@@ -1,0 +1,391 @@
+schema_version: 1
+tax_year: 2026
+rules:
+  irpef.brackets:
+    description: Progressive IRPEF brackets and rates.
+    value:
+      - up_to_cents: 2800000
+        rate_pct: "23"
+      - up_to_cents: 5000000
+        rate_pct: "33"
+      - up_to_cents: null
+        rate_pct: "43"
+    unit: brackets
+    status: official_source_checked
+    to_verify: false
+    question: Official 2026 brackets confirmed from the Agenzia delle Entrate page updated 13 January 2026.
+    source:
+      authority: Agenzia delle Entrate
+      title: Aliquote e calcolo dell'Irpef
+      url: https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef
+      section: Tabella aliquote Irpef; Budget Law 2026 note
+      retrieved_at: "2026-11-29"
+  irpef.detrazioni:
+    description: Self-employed IRPEF detrazione under the general phase-out bands.
+    value:
+      self_employment:
+        full_detraction_cents: 126500
+        full_income_limit_cents: 550000
+        phaseout_base_cents: 50000
+        first_phaseout_limit_cents: 2800000
+        second_phaseout_limit_cents: 5000000
+    unit: rules
+    status: official_source_checked
+    to_verify: true
+    question: Confirm the art. 13(5) TUIR interpolation and that no other detrazioni or personal circumstances apply for the user.
+    source:
+      authority: Agenzia delle Entrate
+      title: Istruzioni per la compilazione del modello Redditi persone fisiche 2026 - Fascicolo 1
+      url: https://www.agenziaentrate.gov.it/portale/documents/d/guest/pf1_istruzioni_2026
+      section: RN7 - Detrazione per altri redditi, bands A-D
+      retrieved_at: "2026-11-29"
+  irpef.deductions_and_limits:
+    description: Income deductions and limitations relevant to the professional projection.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm all 2026 deductions, caps, phase-outs, and ordering rules used by the engine.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  irpef.high_income_interactions:
+    description: High-income interactions affecting deductions or detrazioni.
+    value:
+      max_supported_income_cents: 20000000
+      above_limit_policy: reject_until_reviewed
+    unit: rules
+    status: official_source_checked
+    to_verify: false
+    question: The official page identifies a 2026 sterilisation mechanism above EUR 200,000; the engine rejects that range until the formula is reviewed.
+    source:
+      authority: Agenzia delle Entrate
+      title: Aliquote e calcolo dell'Irpef
+      url: https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef
+      section: ATTENZIONE - Budget Law 2026 and incomes above EUR 200,000
+      retrieved_at: "2026-11-29"
+  addizionali.regional:
+    description: Regional addizionale rates, bases, thresholds, and acconti.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm the user's Regione rules for the applicable 2026 tax year.
+    source:
+      authority: Regione and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  addizionali.municipal:
+    description: Municipal addizionale rates, bases, thresholds, and acconti.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm the user's Comune rules for the applicable 2026 tax year.
+    source:
+      authority: Comune and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  inps.gestione_separata:
+    description: Gestione Separata professional rate, base, and ceiling.
+    value:
+      profile: not_other_coverage_not_pensioner
+      base: professional_income_art53_comma1
+      rate_pct: "26.07"
+      ivs_rate_pct: "25.00"
+      additional_rate_pct: "0.72"
+      iscro_rate_pct: "0.35"
+      ceiling_cents: 12229500
+      irpef_deductible: true
+    unit: rules
+    status: official_source_checked
+    to_verify: false
+    question: Official 2026 professional rate and ceiling confirmed; personal applicability remains an explicit user/commercialista assumption.
+    source:
+      authority: INPS
+      title: Circolare numero 8 del 03-02-2026 - Gestione separata aliquote 2026
+      url: https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.02.circolare-numero-8-del-03-02-2026_15153.html
+      section: 2. Aliquote contributive e di computo per professionisti; 6.1 Massimale
+      retrieved_at: "2026-11-29"
+  inps.saldo_and_acconti:
+    description: Gestione Separata saldo and acconto mechanics and dates.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm 2026 saldo and 2027 acconto mechanics, bases, rates, and payment dates.
+    source:
+      authority: INPS
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  iva.periodicity_and_deadlines:
+    description: IVA periodicity, eligibility, liquidations, and nominal payment dates.
+    value:
+      timing_basis: invoice_issue_for_sales_expense_document_for_purchases
+      monthly_due_day: 16
+      quarterly_deadlines:
+        - quarter: 1
+          months_after_period_end: 2
+          due_day: 16
+        - quarter: 2
+          months_after_period_end: 2
+          due_day: 20
+        - quarter: 3
+          months_after_period_end: 2
+          due_day: 16
+        - quarter: 4
+          months_after_period_end: 3
+          due_day: 16
+      quarterly_interest_pct: "1"
+      deadline_adjustment: unsupported
+      eligibility_thresholds:
+        services_cents: 50000000
+        other_activities_cents: 80000000
+    unit: rules
+    status: official_source_checked
+    to_verify: true
+    question: Confirm the selected periodicity is eligible and confirm how weekend/holiday deadline extensions should be applied for cash planning.
+    source:
+      authority: Agenzia delle Entrate
+      title: F24 IVA periodica - Come e quando si versa
+      url: https://www.agenziaentrate.gov.it/portale/schede/pagamenti/f24ivap10/come-e-quando-si-versa
+      section: Contribuenti mensili; Contribuenti trimestrali
+      retrieved_at: "2026-11-29"
+  iva.credit_carry_forward_or_refund:
+    description: Treatment of IVA credits. Refund requests are not supported.
+    value:
+      credit_carry_forward: true
+      refund_requests: unsupported
+    unit: rules
+    status: official_source_checked
+    to_verify: true
+    question: Confirm the credit carry-forward treatment used by the commercialista and when a refund request should replace it.
+    source:
+      authority: Agenzia delle Entrate
+      title: F24 IVA periodica - Come e quando si versa
+      url: https://www.agenziaentrate.gov.it/portale/schede/pagamenti/f24ivap10/come-e-quando-si-versa
+      section: IVA periodic liquidation and payment
+      retrieved_at: "2026-11-29"
+  iva.december_acconto:
+    description: December IVA acconto methods, bases, and interaction with credits.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm the 2026 December IVA acconto methods, base, rates, and payment date.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  iva.rounding_and_payment:
+    description: IVA liquidation and payment rounding policies.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm IVA liquidation, rounding, credit, and payment conventions.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  eu_b2b_services.treatment:
+    description: Supported EU B2B professional-services place-of-supply and invoice treatment.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm the supported EU B2B service types, place-of-supply rule, invoice nature code and wording, and evidence requirements.
+    source:
+      authority: Agenzia delle Entrate and EU official sources
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  eu_b2b_services.bollo:
+    description: Bollo treatment for supported EU B2B service invoices.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm whether and when bollo applies to the supported EU B2B service invoices.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  eu_b2b_services.reporting:
+    description: VIES and Intrastat obligations and deadlines for supported EU B2B services.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm the applicable VIES and Intrastat obligations, thresholds, frequencies, and deadlines.
+    source:
+      authority: Agenzia delle Entrate and ISTAT
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  ritenuta.applicability_and_base:
+    description: Ritenuta applicability, rate, and base for each supported invoice case.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm ritenuta applicability, rate, taxable base, and cash handling for the supported customer cases.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  cassa_rivalsa.applicability_and_base:
+    description: Cassa rivalsa applicability, rate, base, and income treatment.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm cassa rivalsa applicability, rate, base, and treatment in professional income and cash.
+    source:
+      authority: Ente previdenziale and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  bollo.domestic_applicability:
+    description: Bollo applicability and amount for supported domestic invoices.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm bollo applicability, threshold, amount, and cash collection treatment for domestic invoices.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  expenses.category_treatment:
+    description: Supported expense deductibility and IVA recovery treatment.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm deductibility and IVA recovery rules, caps, and mixed-use treatment for each supported category.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  assets.immediate_expensing:
+    description: Eligibility and limits for immediate expensing of business assets.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm immediate-expensing eligibility, threshold, scope, and payment/use timing.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  assets.depreciation:
+    description: Depreciation coefficients, first-year reduction, and timing.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm applicable coefficients, first-year reduction, cost base, use timing, and disposal treatment.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  acconti.irpef_addizionali:
+    description: IRPEF and addizionali saldo/acconti methods, rates, and dates.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm 2026/2027 saldo and acconto methods, rates, thresholds, and payment dates.
+    source:
+      authority: Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  irap.applicability:
+    description: IRAP applicability for the user's activity.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm whether IRAP applies to the user's specific professional activity.
+    source:
+      authority: Normattiva and Agenzia delle Entrate
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  impatriati.eligibility:
+    description: Regime impatriati eligibility and duration.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm eligibility, qualifying activity, start date, duration, and documentary requirements for the user.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null
+  impatriati.direct_tax_treatment:
+    description: Regime impatriati direct-tax inclusion percentage, cap, and interactions.
+    value: null
+    unit: rules
+    status: provisional
+    provisional_reason: awaiting_source
+    to_verify: true
+    question: Confirm the applicable taxable inclusion percentage, income cap, applicable years, ordering, and interactions. Confirm explicitly whether INPS or IVA changes.
+    source:
+      authority: Agenzia delle Entrate and Normattiva
+      title: null
+      url: null
+      section: null
+      retrieved_at: null

@@ -1,0 +1,564 @@
+# Machine-checked links between documentation, implementation, and verification.
+# Human-readable explanations live in TRACEABILITY.md.
+# Check with: python -m tools.traceability_audit
+
+schema_version: 1
+
+requirements:
+  - id: A-01
+    statement: Money uses integer cents and rates use exact decimals; binary floats are rejected.
+    doc: TRACEABILITY.md#a-01-exact-money-and-no-binary-floats
+    status: enforced
+    code:
+      - engine.money.to_cents
+      - engine.money.parse_rate
+      - engine.models.InvoiceLine
+      - db.repo.Repository.set_assumption
+    checks:
+      - pytest tests/engine/test_money.py::test_to_cents_rejects_floats_booleans_and_invalid_quantum
+      - pytest tests/engine/test_money.py::test_format_eur_never_uses_binary_float
+      - pytest tests/db/test_repository.py::test_scenarios_and_assumptions_upsert
+
+  - id: A-02
+    statement: Rounding to cents requires an explicit quantum and rounding mode.
+    doc: TRACEABILITY.md#a-02-rounding-is-explicit-and-contextual
+    status: enforced
+    code:
+      - engine.money.to_cents
+    checks:
+      - pytest tests/engine/test_money.py::test_to_cents_rounds_half_up_and_accepts_exact_strings
+      - pytest tests/engine/test_money.py::test_to_cents_requires_an_explicit_contextual_quantum
+
+  - id: A-03
+    statement: Actual and forecast provenance is separate, and actual receipts cannot settle forecast invoices.
+    doc: TRACEABILITY.md#a-03-actual-and-forecast-remain-distinct
+    status: enforced
+    code:
+      - engine.models.RecordType
+      - engine.models.Invoice
+      - db.repo.Repository.add_invoice
+      - db/migrations/001_initial.sql::CREATE TABLE invoices
+    checks:
+      - pytest tests/engine/test_models.py::test_invoice_reconciles_components_and_requires_lines
+      - pytest tests/db/test_repository.py::test_actual_receipt_cannot_settle_forecast_invoice
+      - pytest tests/db/test_repository.py::test_sql_schema_rejects_invalid_actual_forecast_combinations
+
+  - id: A-04
+    statement: Receipts support partial allocation, never exceed the invoice total, and may be forecast against actual invoices.
+    doc: TRACEABILITY.md#a-04-receipts-support-partial-allocation-but-never-over-allocation
+    status: enforced
+    code:
+      - engine.models.Receipt
+      - db.repo.Repository.add_receipt
+    checks:
+      - pytest tests/engine/test_models.py::test_receipt_must_allocate_a_positive_amount
+      - pytest tests/db/test_repository.py::test_partial_and_forecast_receipts_are_supported
+      - pytest tests/db/test_repository.py::test_receipt_cannot_over_allocate_invoice
+
+  - id: A-05
+    statement: EU B2B services require explicit EU country, business, VAT, treatment, and IVA-nature evidence.
+    doc: TRACEABILITY.md#a-05-eu-b2b-support-requires-explicit-evidence
+    status: enforced
+    code:
+      - engine.models.EU_B2B_COUNTRY_CODES
+      - db.repo.Repository._validate_invoice_scope
+    checks:
+      - pytest tests/db/test_repository.py::test_supported_eu_b2b_invoice_round_trip
+      - pytest tests/db/test_repository.py::test_eu_b2b_requires_supported_customer_evidence
+      - pytest tests/db/test_repository.py::test_eu_b2b_requires_treatment_rule_and_nature_codes
+      - pytest tests/db/test_repository.py::test_domestic_treatment_rejects_foreign_customer
+
+  - id: A-06
+    statement: Credit notes are explicitly rejected until their cash and VAT treatment is designed.
+    doc: TRACEABILITY.md#a-06-credit-notes-are-unsupported-until-designed
+    status: enforced
+    code:
+      - db.repo.Repository.add_invoice
+    checks:
+      - pytest tests/db/test_repository.py::test_credit_notes_are_explicitly_unsupported
+
+  - id: A-07
+    statement: Expense totals reconcile and cumulative payments cannot exceed the expense amount.
+    doc: TRACEABILITY.md#a-07-expense-invoice-and-payment-amounts-reconcile
+    status: enforced
+    code:
+      - engine.models.Expense
+      - engine.models.ExpensePayment
+      - db.repo.Repository.add_expense_payment
+    checks:
+      - pytest tests/db/test_repository.py::test_expense_round_trip_and_payment_limits
+
+  - id: A-08
+    statement: Manual PG tax forecasts require a source note and are distinct from actual payments.
+    doc: TRACEABILITY.md#a-08-manual-pg-tax-forecasts-are-explicit-alternatives
+    status: enforced
+    code:
+      - engine.models.TaxPayment
+      - db.repo.Repository.add_tax_payment
+    checks:
+      - pytest tests/engine/test_models.py::test_tax_payment_distinguishes_actual_and_manual_forecast
+      - pytest tests/db/test_repository.py::test_tax_payment_requires_manual_source_and_round_trips
+
+  - id: A-09
+    statement: Missing aggregate PG input is distinct from a professionally confirmed zero.
+    doc: TRACEABILITY.md#a-09-missing-pg-input-is-not-confirmed-zero
+    status: enforced
+    code:
+      - engine.models.YearTaxInput
+      - db.repo.Repository.set_year_tax_input
+    checks:
+      - pytest tests/engine/test_models.py::test_year_tax_input_preserves_missing_versus_explicit_zero
+      - pytest tests/db/test_repository.py::test_year_tax_input_preserves_null_versus_reviewed_zero
+
+  - id: A-10
+    statement: Scenario JSON cannot contain nested binary floats.
+    doc: TRACEABILITY.md#a-10-scenario-values-cannot-smuggle-binary-rates
+    status: enforced
+    code:
+      - engine.models.Assumption
+      - db.repo.Repository.set_assumption
+    checks:
+      - pytest tests/db/test_repository.py::test_scenarios_and_assumptions_upsert
+
+  - id: A-11
+    statement: Migrations are contiguous, transactional, checksummed, and idempotent.
+    doc: TRACEABILITY.md#a-11-migrations-are-ordered-atomic-and-tamper-evident
+    status: enforced
+    code:
+      - db.migrations.migrate
+      - db.migrations.applied_migrations
+      - db.connection.connect
+    checks:
+      - pytest tests/db/test_migrations.py::test_initial_migration_creates_schema_and_is_idempotent
+      - pytest tests/db/test_migrations.py::test_changed_migration_is_rejected
+      - pytest tests/db/test_migrations.py::test_failed_migration_is_not_recorded
+      - pytest tests/db/test_migrations.py::test_migration_versions_must_be_contiguous
+
+  - id: A-12
+    statement: Rule registries reject unknown metadata, duplicate keys, floats, and incomplete reviewed sources.
+    doc: TRACEABILITY.md#a-12-rules-are-validated-as-sourced-data-not-trusted-metadata
+    status: enforced
+    code:
+      - tools.rules_audit.load_registry
+      - "rules/2026.yaml::schema_version: 1"
+      - "rules/2027.yaml::schema_version: 1"
+    checks:
+      - pytest tests/tools/test_rules_audit.py::test_2026_and_2027_registries_cover_the_domain_placeholders
+      - pytest tests/tools/test_rules_audit.py::test_registry_validation_rejects_float_values
+      - pytest tests/tools/test_rules_audit.py::test_registry_validation_requires_complete_source_for_checked_rule
+      - pytest tests/tools/test_rules_audit.py::test_registry_validation_rejects_duplicate_yaml_keys
+      - python -m tools.rules_audit --year 2026
+
+  - id: A-13
+    statement: Carried-forward values name a real source year and rule.
+    doc: TRACEABILITY.md#a-13-carried-forward-rules-must-point-to-a-real-source-rule
+    status: enforced
+    code:
+      - tools.rules_audit.validate_carried_rules
+    checks:
+      - pytest tests/tools/test_rules_audit.py::test_carried_value_requires_valid_source_year_and_rule
+
+  - id: A-14
+    statement: Unverified category defaults cannot supply deductibility or IVA percentages.
+    doc: TRACEABILITY.md#a-14-category-defaults-are-unresolved-suggestions
+    status: enforced
+    code:
+      - tools.rules_audit.load_categories
+      - "rules/categories.yaml::schema_version: 1"
+    checks:
+      - pytest tests/tools/test_rules_audit.py::test_category_registry_is_only_unfilled_suggestions
+
+  - id: A-15
+    statement: Material results carry trace lines with formula, input references, rule references, and warnings.
+    doc: TRACEABILITY.md#a-15-every-material-result-must-be-traceable
+    status: enforced
+    code:
+      - engine.trace.TraceLine
+      - engine.trace.Trace
+    checks:
+      - pytest tests/engine/test_models.py::test_trace_preserves_order_and_warnings
+
+  - id: A-16
+    statement: The engine has no I/O, clock, framework, or binary-float access.
+    doc: TRACEABILITY.md#a-16-the-engine-remains-pure
+    status: enforced
+    code:
+      - "engine/__init__.py::Pure calculation primitives"
+    checks:
+      - pytest tests/engine/test_purity.py::test_engine_has_no_io_clock_or_framework_imports
+      - pytest tests/engine/test_purity.py::test_engine_does_not_call_the_clock_or_open_files
+      - pytest tests/engine/test_purity.py::test_engine_has_no_binary_float_literals
+
+  - id: A-17
+    statement: Fixed-cost recurrence expansion is deterministic and boundary-safe.
+    doc: TRACEABILITY.md#a-17-fixed-cost-recurrence-expansion-is-deterministic
+    status: enforced
+    code:
+      - engine.cashflow.expand_fixed_cost_schedule
+      - engine.cashflow.build_cash_events
+    checks:
+      - pytest tests/engine/test_cashflow.py::test_monthly_day_31_clamps_short_month_and_leap_year
+      - pytest tests/engine/test_cashflow.py::test_quarterly_expands_from_start_month
+      - pytest tests/engine/test_cashflow.py::test_yearly_respects_month_day_end_date_and_horizon
+      - pytest tests/engine/test_cashflow.py::test_once_and_out_of_horizon_schedules
+      - pytest tests/engine/test_cashflow.py::test_schedule_expansion_is_row_order_invariant
+      - pytest tests/engine/test_purity.py::test_engine_has_no_io_clock_or_framework_imports
+
+  - id: A-18
+    statement: The cash calendar preserves provenance, cash dates, explicit opening cash, and owner-draw separation.
+    doc: TRACEABILITY.md#a-18-pre-tax-cash-calendar-preserves-provenance-and-cash-timing
+    status: enforced
+    code:
+      - engine.cashflow.build_cash_events
+      - engine.cashflow.build_monthly_cash_calendar
+      - engine.cashflow.CashCalendar
+      - engine.models.OwnerDraw
+      - "db/migrations/002_owner_draws.sql::CREATE TABLE owner_draws"
+      - db.repo.Repository.add_owner_draw
+      - db.repo.Repository.list_owner_draws
+    checks:
+      - pytest tests/engine/test_cashflow.py::test_calendar_separates_actual_and_forecast_records
+      - pytest tests/engine/test_cashflow.py::test_partial_receipts_use_collection_dates_not_invoice_issue_date
+      - pytest tests/engine/test_cashflow.py::test_withheld_tax_is_not_customer_cash
+      - pytest tests/engine/test_cashflow.py::test_actual_tax_uses_payment_date_and_manual_forecast_uses_due_date
+      - pytest tests/engine/test_cashflow.py::test_owner_draws_reduce_cash_and_are_not_expense_payments
+      - pytest tests/engine/test_cashflow.py::test_calendar_includes_empty_months_and_year_boundary
+      - pytest tests/engine/test_cashflow.py::test_calendar_is_row_order_invariant
+      - pytest tests/engine/test_cashflow.py::test_calendar_requires_explicit_consistent_opening_cash
+      - pytest tests/engine/test_cashflow.py::test_calendar_trace_contains_totals_and_pre_tax_warning
+      - pytest tests/db/test_repository.py::test_owner_draw_round_trip_is_cash_only
+
+  - id: A-21
+    statement: CSV export writes stored rows and headers only, without calculations.
+    doc: TRACEABILITY.md#a-21-csv-export-is-a-thin-raw-table-serialization
+    status: enforced
+    code:
+      - db.export.export_ledger_csv
+      - db.export.LEDGER_TABLES
+    checks:
+      - pytest tests/db/test_export.py::test_export_ledger_csv_is_a_thin_table_serialization
+
+  - id: A-19
+    statement: The solver uses full projections, respects all-month buffer criteria, and reports infeasibility.
+    doc: TRACEABILITY.md#a-19-required-invoicing-solving-uses-full-projections-and-reports-infeasibility
+    status: planned
+    code: []
+    checks: []
+    planned_engine:
+      - engine/target.py
+    required_checks:
+      - returned target independently satisfies every required month
+      - early issue/later collection cannot solve an earlier gap
+      - early collections/later taxes ordering tests
+      - non-convergence and infeasibility results
+      - fixed manual forecast non-reactivity warning
+      - baseline/impatriati target comparison
+
+  - id: A-20
+    statement: Impatriati changes only reviewed direct-tax fields, never INPS or IVA automatically.
+    doc: TRACEABILITY.md#a-20-impatriati-changes-only-reviewed-direct-tax-fields
+    status: planned
+    code: []
+    checks: []
+    planned_engine:
+      - engine/income_tax.py
+      - engine/projection.py
+    required_checks:
+      - professionally confirmed baseline and impatriati fixtures
+      - identical INPS and IVA amounts under both scenarios
+      - only reviewed direct-tax base fields differ
+      - scenario selection does not assert eligibility
+      - unsupported scenario does not silently apply a benefit
+
+  - id: A-22
+    statement: Only non-provisional, sourced, structurally validated tax rules may feed calculations.
+    doc: TRACEABILITY.md#a-22-active-tax-rules-must-pass-a-source-gate
+    status: enforced
+    code:
+      - engine.rules.parse_tax_core_rules
+      - rulebook.load_tax_core_rules
+    checks:
+      - pytest tests/engine/test_rules.py::test_official_2026_core_rules_load_from_registry
+      - pytest tests/engine/test_rules.py::test_unfilled_2027_rules_cannot_be_activated
+      - pytest tests/engine/test_rules.py::test_provisional_rules_cannot_be_activated
+      - pytest tests/engine/test_rules.py::test_unknown_rule_status_cannot_be_activated
+      - pytest tests/engine/test_rules.py::test_inps_component_rates_must_reconcile
+
+  - id: A-23
+    statement: IRPEF progressive brackets and the self-employment detrazione use sourced parameters and cents-only arithmetic.
+    doc: TRACEABILITY.md#a-23-irpef-core-calculation
+    status: enforced
+    code:
+      - engine.income_tax.calculate_irpef
+      - engine.income_tax.calculate_self_employment_detrazione
+    checks:
+      - pytest tests/engine/test_income_tax.py::test_irpef_brackets_and_detrazione
+      - pytest tests/engine/test_income_tax.py::test_self_employment_detrazione_bands
+      - pytest tests/engine/test_income_tax.py::test_irpef_rejects_high_income_until_sterilisation_is_reviewed
+      - pytest tests/engine/test_income_tax.py::test_irpef_trace_identifies_brackets_and_detrazione
+
+  - id: A-24
+    statement: Gestione Separata contribution uses the sourced professional rate and ceiling.
+    doc: TRACEABILITY.md#a-24-inps-gestione-separata-core-calculation
+    status: enforced
+    code:
+      - engine.inps.calculate_inps
+    checks:
+      - pytest tests/engine/test_inps.py::test_inps_rate_and_ceiling
+      - pytest tests/engine/test_inps.py::test_inps_rejects_negative_income
+      - pytest tests/engine/test_inps.py::test_inps_trace_mentions_pension_rights
+
+  - id: A-25
+    statement: Core projection deducts INPS before IRPEF and explicitly excludes unresolved addizionali, credits, acconti, and cash reserves.
+    doc: TRACEABILITY.md#a-25-core-projection-ordering-and-scope
+    status: enforced
+    code:
+      - engine.projection.project_core_taxes
+      - engine.projection.CoreTaxProjection
+    checks:
+      - pytest tests/engine/test_projection.py::test_core_projection_deducts_inps_from_irpef_base
+      - pytest tests/engine/test_projection.py::test_core_projection_includes_pg_supplied_other_income
+      - pytest tests/engine/test_projection.py::test_core_projection_surfaces_scope_and_review_warnings
+      - pytest tests/engine/test_projection.py::test_projection_rejects_high_income_above_reviewed_boundary
+
+  - id: A-26
+    statement: IVA liquidations use explicit supported timing, recoverable input IVA, credit carry-forward, quarterly interest, and nominal deadlines.
+    doc: TRACEABILITY.md#a-26-iva-period-liquidation-and-credit-carry-forward
+    status: enforced
+    code:
+      - engine.iva.build_iva_movements
+      - engine.iva.calculate_iva
+      - engine.iva.IvaProjection
+      - rulebook.load_iva_rules
+    checks:
+      - pytest tests/engine/test_iva_rules.py::test_official_2026_iva_rules_load
+      - pytest tests/engine/test_iva_rules.py::test_unfilled_2027_iva_rules_cannot_be_activated
+      - pytest tests/engine/test_iva.py::test_supported_invoice_and_expense_build_sourced_movements
+      - pytest tests/engine/test_iva.py::test_build_movements_filters_actual_and_forecast
+      - pytest tests/engine/test_iva.py::test_eu_b2b_invoice_with_no_iva_creates_no_output_iva
+      - pytest tests/engine/test_iva.py::test_missing_iva_timing_date_is_rejected
+      - pytest tests/engine/test_iva.py::test_monthly_liquidation_carries_credit
+      - pytest tests/engine/test_iva.py::test_quarterly_liquidation_applies_interest_and_deadlines
+      - pytest tests/engine/test_iva.py::test_opening_credit_reduces_debit_without_refund
+      - pytest tests/engine/test_iva.py::test_inconsistent_movement_period_is_rejected
+      - pytest tests/engine/test_iva.py::test_periodicity_eligibility_must_be_explicitly_confirmed
+      - pytest tests/engine/test_iva.py::test_negative_opening_credit_is_rejected
+
+rule_groups:
+  - id: RULE-IRPEF
+    statement: Progressive IRPEF, detrazioni, deductions, and high-income interactions.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: partial
+    registry_ids:
+      - irpef.brackets
+      - irpef.detrazioni
+      - irpef.deductions_and_limits
+      - irpef.high_income_interactions
+    code:
+      - engine.rules.parse_tax_core_rules
+      - engine.income_tax.calculate_irpef
+      - engine.income_tax.calculate_self_employment_detrazione
+    checks:
+      - pytest tests/engine/test_rules.py::test_official_2026_core_rules_load_from_registry
+      - pytest tests/engine/test_income_tax.py::test_irpef_brackets_and_detrazione
+      - pytest tests/engine/test_income_tax.py::test_self_employment_detrazione_bands
+      - pytest tests/engine/test_income_tax.py::test_irpef_rejects_high_income_until_sterilisation_is_reviewed
+    planned_engine:
+      - engine/income_tax.py
+    required_checks:
+      - professionally confirmed 2026-2027 worked examples
+      - high-income sterilisation formula and tests, or continued explicit rejection
+      - deductions/limits activation and tests
+      - golden cases for baseline and reviewed impatriati direct tax
+
+  - id: RULE-ADDIZIONALI
+    statement: Regional and municipal addizionali and their acconti.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - addizionali.regional
+      - addizionali.municipal
+    code: []
+    checks: []
+    planned_engine:
+      - engine/income_tax.py
+    required_checks:
+      - official Regione and Comune source review
+      - zero, threshold, and acconto tests
+      - independently calculated golden fixtures
+
+  - id: RULE-INPS
+    statement: Gestione Separata contribution and saldo/acconti calculations.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: partial
+    registry_ids:
+      - inps.gestione_separata
+      - inps.saldo_and_acconti
+    code:
+      - engine.rules.parse_tax_core_rules
+      - engine.inps.calculate_inps
+    checks:
+      - pytest tests/engine/test_rules.py::test_official_2026_core_rules_load_from_registry
+      - pytest tests/engine/test_inps.py::test_inps_rate_and_ceiling
+      - pytest tests/engine/test_inps.py::test_inps_rejects_negative_income
+    planned_engine:
+      - engine/inps.py
+    required_checks:
+      - saldo and acconto mechanics and dates
+      - professional applicability confirmation
+      - explicit test that impatriati does not alter INPS without its own rule
+
+  - id: RULE-IVA
+    statement: IVA periods, credits, acconto, deadlines, and rounding.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: partial
+    registry_ids:
+      - iva.periodicity_and_deadlines
+      - iva.credit_carry_forward_or_refund
+      - iva.december_acconto
+      - iva.rounding_and_payment
+    code:
+      - engine.rules.parse_iva_rules
+      - engine.iva.build_iva_movements
+      - engine.iva.calculate_iva
+    checks:
+      - pytest tests/engine/test_iva_rules.py::test_official_2026_iva_rules_load
+      - pytest tests/engine/test_iva.py::test_monthly_liquidation_carries_credit
+      - pytest tests/engine/test_iva.py::test_quarterly_liquidation_applies_interest_and_deadlines
+    planned_engine:
+      - engine/iva.py
+    required_checks:
+      - December acconto and annual-return calculation
+      - refund-request activation or continued explicit rejection
+      - payment rounding and actual F24 reconciliation
+      - PG confirmation of periodicity eligibility, timing basis, and deadline extensions
+
+  - id: RULE-INVOICE-COMPONENTS
+    statement: Ritenuta, cassa rivalsa, and domestic bollo treatment.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - ritenuta.applicability_and_base
+      - cassa_rivalsa.applicability_and_base
+      - bollo.domestic_applicability
+    code: []
+    checks: []
+    planned_engine:
+      - engine/projection.py
+      - engine/income_tax.py
+    required_checks:
+      - source-reviewed component fixture
+      - cash, gross, withholding, and tax-credit reconciliation tests
+      - no double counting with calculated liabilities
+
+  - id: RULE-EU-B2B
+    statement: Supported EU B2B service treatment, bollo, and VIES/Intrastat obligations.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: partial
+    registry_ids:
+      - eu_b2b_services.treatment
+      - eu_b2b_services.bollo
+      - eu_b2b_services.reporting
+    code:
+      - db.repo.Repository._validate_invoice_scope
+    checks:
+      - pytest tests/db/test_repository.py::test_supported_eu_b2b_invoice_round_trip
+      - pytest tests/db/test_repository.py::test_eu_b2b_requires_supported_customer_evidence
+    planned_engine:
+      - engine/iva.py
+      - engine/deadlines.py
+    required_checks:
+      - official place-of-supply, nature, bollo, and reporting source review
+      - EU zero-output-IVA and recoverable-input-IVA credit tests
+      - VIES and Intrastat deadline tests
+
+  - id: RULE-EXPENSES
+    statement: Expense deductibility and IVA recovery by category, including caps and mixed use.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - expenses.category_treatment
+    code: []
+    checks: []
+    planned_engine:
+      - engine/projection.py
+      - engine/depreciation.py
+    required_checks:
+      - sourced category treatment review
+      - cap, mixed-use, private-use, and non-recoverable-IVA tests
+      - category defaults are never treated as approval
+
+  - id: RULE-ASSETS
+    statement: Immediate expensing and asset depreciation.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - assets.immediate_expensing
+      - assets.depreciation
+    code: []
+    checks: []
+    planned_engine:
+      - engine/depreciation.py
+    required_checks:
+      - official threshold and coefficient source review
+      - first-year, use-date, cost-base, and multi-year tests
+      - unsupported-asset rejection test
+
+  - id: RULE-ACCONTI
+    statement: IRPEF/addizionali saldo and acconto mechanics.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - acconti.irpef_addizionali
+    code: []
+    checks: []
+    planned_engine:
+      - engine/income_tax.py
+      - engine/projection.py
+    required_checks:
+      - separate IVA/INPS/direct-tax acconto tests
+      - first-year and subsequent-year tests
+      - June/November and year-boundary cash-date tests
+
+  - id: RULE-IRAP
+    statement: IRAP applicability for the user's activity.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - irap.applicability
+    code: []
+    checks: []
+    planned_engine:
+      - engine/income_tax.py
+    required_checks:
+      - professional confirmation
+      - explicit zero and non-zero applicability tests
+
+  - id: RULE-IMPATRIATI
+    statement: Optional impatriati direct-tax scenario, with no automatic INPS or IVA effect.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: planned
+    registry_ids:
+      - impatriati.eligibility
+      - impatriati.direct_tax_treatment
+    code: []
+    checks: []
+    planned_engine:
+      - engine/income_tax.py
+    required_checks:
+      - PG eligibility and treatment confirmation
+      - baseline versus impatriati scenario tests
+      - explicit INPS/IVA non-interaction test
+      - professionally confirmed baseline and impatriati fixtures
+
+  - id: RULE-REGISTRY
+    statement: Cross-cutting rule metadata, provenance, and carried-reference validation.
+    doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
+    status: enforced
+    registry_ids: []
+    code:
+      - tools.rules_audit.load_registry
+      - tools.rules_audit.validate_carried_rules
+    checks:
+      - pytest tests/tools/test_rules_audit.py::test_2026_and_2027_registries_cover_the_domain_placeholders
+      - pytest tests/tools/test_rules_audit.py::test_cli_audit_and_brief_are_offline

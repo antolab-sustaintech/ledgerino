@@ -1,0 +1,6 @@
+# Verified development environment: Python 3.13.5.
+# pyproject.toml remains the canonical dependency declaration.
+PyYAML==6.0.4
+pytest==9.2.0
+ruff==0.17.6
+-e .
