@@ -282,6 +282,8 @@ Traceability has two layers:
 | Cash-basis income and deductible-expense recognition | `A-27` |
 | Ledger income composed into the core tax projection | `A-28` |
 | IRPEF withholding/credit settlement | `A-29` |
+| Selectable settings with red-triangle confidence flags | `A-30` |
+| Local settings persistence and localhost-only UI | `A-31` |
 
 A status of `enforced` requires all of the following: this domain description, a human traceability entry, at least one code reference, and at least one exact executable test. The traceability audit rejects a missing or stale link.
 
@@ -311,7 +313,29 @@ As of Checkpoint 2B, six 2026 rules pass this chain at `official_source_checked`
 
 The rule audit proves metadata completeness; the typed gate proves only structurally valid non-provisional values reach calculations; the traceability audit proves every registry rule has an implementation/check mapping; pytest proves the implemented formula. None of these alone is legal validation. The commercialista’s reviewed examples remain the final check for application to this user’s position.
 
-## 11. CSV ledger export
+## 11. Settings and confidence flags
+
+The Settings page exposes policy choices that would otherwise be hidden assumptions:
+
+- IVA periodicity and confirmed eligibility.
+- IVA December acconto method.
+- INPS profile, applicability confirmation, and acconto method.
+- Whether net fees, cassa/rivalsa, bollo, and non-recoverable IVA enter income/cost.
+- Regione, Comune, and provisional addizionale rates.
+- IRPEF acconto method.
+- Impatriati scenario, taxable inclusion percentage, and cap.
+
+Every setting has one review status:
+
+- `unknown`: red triangle.
+- `my_assumption`: red triangle.
+- `professional_confirmed`: verified marker.
+
+Selecting a value does **not** verify it. A red triangle means the value is usable for exploratory planning but must not be represented as confirmed. Settings are persisted in the local `assumptions` table and may be overridden per scenario.
+
+Settings do not block calculation. They make the uncertainty explicit and selectable. The Streamlit app binds to `127.0.0.1` and disables usage telemetry by default.
+
+## 12. CSV ledger export
 
 `A-21` defines export as a thin serialization of stored tables: current headers and rows are written with stable ordering, without calculation, aggregation, projection, or implicit conversion. It is a backup/review convenience, not an official accounting export or a substitute for source documents.
 

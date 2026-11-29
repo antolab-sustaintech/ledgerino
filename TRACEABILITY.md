@@ -198,7 +198,7 @@ These are assumptions already enforced by code. They are not tax-law conclusions
 ### A-21 CSV export is a thin raw-table serialization
 
 - **Statement:** Ledger export writes stored rows and headers only; it performs no calculations, no tax projection, and no hidden transformation.
-- **Specification:** [`DOMAIN.md` §11](DOMAIN.md#11-csv-ledger-export), [`SPEC.md` US-9](SPEC.md#us-9-export-and-back-up).
+- **Specification:** [`DOMAIN.md` §12](DOMAIN.md#12-csv-ledger-export), [`SPEC.md` US-9](SPEC.md#us-9-export-and-back-up).
 - **Code:** `db.export.export_ledger_csv`, `db.export.LEDGER_TABLES`.
 - **Checks:**
   - `pytest tests/db/test_export.py::test_export_ledger_csv_is_a_thin_table_serialization`
@@ -303,6 +303,30 @@ These are assumptions already enforced by code. They are not tax-law conclusions
   - `pytest tests/engine/test_projection.py::test_withheld_credits_reduce_irpef_balance_but_not_inps`
   - `pytest tests/engine/test_projection.py::test_irpef_credit_excess_is_reported_not_offset_against_inps`
   - `pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection`
+
+### A-30 Settings and unverified-assumption flags
+
+- **Statement:** User choices are not blockers. They are stored as explicit settings with review status; every setting that is not professionally confirmed shows a red-triangle marker. Choosing a value never silently upgrades its verification status.
+- **Specification:** [`DOMAIN.md` §11](DOMAIN.md#11-settings-and-confidence-flags), [`SPEC.md` US-1](SPEC.md#us-1-set-up-the-planning-position).
+- **Code:** `engine.settings.SETTINGS_CATALOG`, `engine.settings.SettingState.red_flag`, `engine.settings.income_policy_from_settings`, `app/pages/1_Settings.py`, `app/Home.py`.
+- **Checks:**
+  - `pytest tests/engine/test_settings.py::test_catalog_keys_are_unique_and_every_default_is_unverified`
+  - `pytest tests/engine/test_settings.py::test_review_status_and_red_flags`
+  - `pytest tests/engine/test_settings.py::test_income_policy_maps_settings_and_preserves_red_status`
+  - `pytest tests/tools/test_settings_ui.py::test_settings_page_exposes_flagged_toggles_and_selects`
+  - `pytest tests/tools/test_settings_ui.py::test_settings_form_saves_and_clears_a_red_flag`
+
+### A-31 Settings persistence
+
+- **Statement:** Settings persist in the local assumptions table as validated JSON, can be isolated by scenario, and the Streamlit app binds only to localhost with usage telemetry disabled.
+- **Specification:** [`DOMAIN.md` §11](DOMAIN.md#11-settings-and-confidence-flags), [`SPEC.md` US-1](SPEC.md#us-1-set-up-the-planning-position).
+- **Code:** `db.settings.load_settings`, `db.settings.save_settings`, `db.local.database_path`, `db.local.open_local_database`, `.streamlit/config.toml`.
+- **Checks:**
+  - `pytest tests/db/test_db_settings.py::test_settings_default_to_unverified_and_round_trip`
+  - `pytest tests/db/test_db_settings.py::test_invalid_stored_setting_is_rejected`
+  - `pytest tests/db/test_db_settings.py::test_settings_are_isolated_by_scenario`
+  - `pytest tests/db/test_db_settings.py::test_database_path_can_be_overridden`
+  - `pytest tests/tools/test_settings_ui.py::test_settings_page_exposes_flagged_toggles_and_selects`
 
 ## 2. Planned delivery assumptions
 

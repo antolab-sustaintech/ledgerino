@@ -391,6 +391,40 @@ requirements:
       - pytest tests/engine/test_projection.py::test_irpef_credit_excess_is_reported_not_offset_against_inps
       - pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection
 
+  - id: A-30
+    statement: User assumptions are selectable settings with explicit review status; every non-professionally-confirmed setting shows a red-triangle flag and does not block calculation.
+    doc: TRACEABILITY.md#a-30-settings-and-unverified-assumption-flags
+    status: enforced
+    code:
+      - engine.settings.SETTINGS_CATALOG
+      - engine.settings.SettingState.red_flag
+      - engine.settings.income_policy_from_settings
+      - "app/pages/1_Settings.py::🔺"
+      - "app/Home.py::🔺"
+    checks:
+      - pytest tests/engine/test_settings.py::test_catalog_keys_are_unique_and_every_default_is_unverified
+      - pytest tests/engine/test_settings.py::test_review_status_and_red_flags
+      - pytest tests/engine/test_settings.py::test_income_policy_maps_settings_and_preserves_red_status
+      - pytest tests/tools/test_settings_ui.py::test_settings_page_exposes_flagged_toggles_and_selects
+      - pytest tests/tools/test_settings_ui.py::test_settings_form_saves_and_clears_a_red_flag
+
+  - id: A-31
+    statement: Settings persist locally as typed JSON assumptions with separate scenario support and a local-only Streamlit database path.
+    doc: TRACEABILITY.md#a-31-settings-persistence
+    status: enforced
+    code:
+      - db.settings.load_settings
+      - db.settings.save_settings
+      - db.local.database_path
+      - db.local.open_local_database
+      - ".streamlit/config.toml::address = \"127.0.0.1\""
+    checks:
+      - pytest tests/db/test_db_settings.py::test_settings_default_to_unverified_and_round_trip
+      - pytest tests/db/test_db_settings.py::test_invalid_stored_setting_is_rejected
+      - pytest tests/db/test_db_settings.py::test_settings_are_isolated_by_scenario
+      - pytest tests/db/test_db_settings.py::test_database_path_can_be_overridden
+      - pytest tests/tools/test_settings_ui.py::test_settings_page_exposes_flagged_toggles_and_selects
+
 rule_groups:
   - id: RULE-IRPEF
     statement: Progressive IRPEF, detrazioni, deductions, and high-income interactions.

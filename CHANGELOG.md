@@ -26,6 +26,7 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Ve
 - Structured rule audit with unresolved-rule reporting, research briefs, source metadata, and explicit carry-forward checks.
 - Machine-checked traceability between assumptions, rules, code symbols, pytest nodes, and documentation anchors.
 - Engine purity tests against clock, I/O, framework, network, filesystem, database, and binary-float access.
+- Local Streamlit settings page with persisted toggles/menus for periodicity, INPS profile, income components, addizionali, acconto methods, and impatriati, with red-triangle flags for unverified assumptions.
 - Reproducible development setup through `pyproject.toml`, pinned `requirements-dev.txt`, and project documentation.
 
 ### Still to complete before 0.1.0
@@ -34,7 +35,7 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Ve
 - Regional and municipal addizionali, ritenute, credits, and baseline/impatriati scenarios.
 - IVA December acconto, annual return, and F24 reconciliation.
 - End-to-end tax liabilities and reserves in the cash calendar and required-invoicing solver.
-- Streamlit UI and commercialista export packet.
+- Complete data-entry, projection, and scenario UI; commercialista export packet.
 
 ### Security
 

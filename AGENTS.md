@@ -65,6 +65,7 @@ ledgerino/
   README.md                 # setup and current usable commands
   CHANGELOG.md              # SemVer release history
   requirements-dev.txt      # pinned verified development tool versions
+  .streamlit/config.toml    # localhost binding and telemetry disabled
   DOMAIN.md                 # meaning of calculations and unresolved domain questions
   SPEC.md                   # scope, user stories, and acceptance criteria
   TRACEABILITY.md           # assumption/rule -> code -> test links
@@ -79,6 +80,7 @@ ledgerino/
     money.py
     models.py
     rules.py                # typed/validated active rule parameters
+    settings.py             # UI settings catalog, validation, confidence flags
     cashflow.py
     iva.py
     income_tax.py
@@ -90,15 +92,18 @@ ledgerino/
     trace.py
   db/
     connection.py
+    local.py                # local database path and initialization
     migrations.py
     repo.py                 # rows <-> engine inputs; no tax calculations
+    settings.py             # settings persistence adapter
     export.py               # thin raw-table CSV export
     migrations/
       001_initial.sql
       002_owner_draws.sql
   app/
     Home.py
-    pages/                  # thin Streamlit pages
+    pages/
+      1_Settings.py         # toggles/menus with red-triangle flags
   tools/
     rules_audit.py          # offline validation and optional public-source checks
     traceability_audit.py   # validates doc/code/test/rule links
@@ -122,9 +127,10 @@ Do not add dependencies or directories for possible future features.
 8. **No fake precision or silent defaults.** Missing material data produces a warning or an unsupported-case error, not a confident zero.
 9. **No invented tax rules.** Unknown rules are placeholders tagged `TO_VERIFY` and excluded from claims of compliance. A calculation may load only rules whose status is at least `official_source_checked` and whose value/status structure passes the typed rule gate. `official_source_checked` still requires PG application review; provisional/null rules must raise before calculation.
 10. **No silent legal choices.** IVA periodicity, EU place-of-supply treatment, impatriati eligibility/treatment, INPS regime, asset treatment, and similar choices are explicit assumptions with provenance. Impatriati never changes INPS or IVA without a separate reviewed rule. Zero other taxable income/credits requires explicit confirmation; missing is not zero.
-11. **Privacy is the default.** Financial records and attachments never leave the machine. Optional regulatory checks request only public documents and are manually invoked.
-12. **Keep the code boring.** Small modules, direct SQL, explicit conversions, and no speculative abstraction.
-13. **Do not perform git mutations unless the user explicitly asks.**
+11. **Unverified settings do not block planning.** They are selectable and persisted, but every value not marked `professional_confirmed` must carry a red-triangle indicator. Saving, selecting, or defaulting a value must never silently mark it verified.
+12. **Privacy is the default.** Financial records and attachments never leave the machine. Optional regulatory checks request only public documents and are manually invoked. The Streamlit UI binds to localhost and disables usage telemetry.
+13. **Keep the code boring.** Small modules, direct SQL, explicit conversions, and no speculative abstraction.
+14. **Do not perform git mutations unless the user explicitly asks.**
 
 ## 5. Required accounting distinctions
 

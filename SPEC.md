@@ -44,6 +44,10 @@ As the user, I enter my opening business cash, safety buffer, planning horizon, 
 - The impatriati scenario is selectable only with sourced parameters; eligibility remains a professional decision.
 - A horizon requiring an unavailable tax-year rule pack is rejected clearly. Explicit provisional carry-forward values remain visibly provisional.
 - Setup displays material provisional and professionally unconfirmed assumptions.
+- Settings are toggles, menus, or explicit text inputs. Any status other than professionally confirmed is marked with a red triangle.
+- Unverified settings remain usable for exploratory calculations; they do not block progress and are never silently promoted.
+- Settings persist locally and can be overridden per scenario; the app binds to localhost and disables telemetry.
+- Settings cover IVA periodicity/eligibility, INPS profile/applicability, income component policy, addizionali, acconto methods, and impatriati parameters.
 
 ### US-2: Record invoices and collections
 
@@ -197,7 +201,7 @@ Current status:
 - **Checkpoint 1B:** complete.
 - **Checkpoint 2A:** complete.
 - **Checkpoint 2B:** complete.
-- **Checkpoint 2C:** implemented, pending review.
+- **Checkpoint 2C:** implemented; Settings page landed early to expose configurable assumptions.
 - **Checkpoint 2D onward:** not started.
 
 ### Checkpoint 0: Foundation
