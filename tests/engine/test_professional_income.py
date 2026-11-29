@@ -170,7 +170,9 @@ def test_full_receipt_recognizes_fee_and_withheld_tax_as_income() -> None:
     assert result.recognized_revenue_cents == 100_000
     assert result.deductible_expense_cents == 0
     assert result.taxable_income_cents == 100_000
+    assert result.tax_withheld_credits_cents == 20_000
     assert result.income_recognitions[0].taxable_income_cents == 100_000
+    assert result.income_recognitions[0].tax_withheld_cents == 20_000
 
 
 def test_partial_receipts_allocate_fee_pro_rata_and_sum_exactly() -> None:

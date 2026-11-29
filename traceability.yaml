@@ -377,6 +377,20 @@ requirements:
     checks:
       - pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection
 
+  - id: A-29
+    statement: Withholding and PG-supplied credits reduce only net IRPEF; excess credit is reported without refund or INPS offset, while tax burden remains separate from cash due.
+    doc: TRACEABILITY.md#a-29-irpef-credit-settlement
+    status: enforced
+    code:
+      - engine.professional_income.ProfessionalIncomeProjection.tax_withheld_credits_cents
+      - engine.projection.project_core_taxes
+      - engine.projection.CoreTaxProjection.total_cash_due_before_acconti_cents
+    checks:
+      - pytest tests/engine/test_professional_income.py::test_full_receipt_recognizes_fee_and_withheld_tax_as_income
+      - pytest tests/engine/test_projection.py::test_withheld_credits_reduce_irpef_balance_but_not_inps
+      - pytest tests/engine/test_projection.py::test_irpef_credit_excess_is_reported_not_offset_against_inps
+      - pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection
+
 rule_groups:
   - id: RULE-IRPEF
     statement: Progressive IRPEF, detrazioni, deductions, and high-income interactions.
@@ -469,19 +483,25 @@ rule_groups:
   - id: RULE-INVOICE-COMPONENTS
     statement: Ritenuta, cassa rivalsa, and domestic bollo treatment.
     doc: TRACEABILITY.md#3-rule-registry-groups-and-future-checks
-    status: planned
+    status: partial
     registry_ids:
       - ritenuta.applicability_and_base
       - cassa_rivalsa.applicability_and_base
       - bollo.domestic_applicability
-    code: []
-    checks: []
+    code:
+      - engine.professional_income.calculate_professional_income
+      - engine.projection.project_core_taxes
+    checks:
+      - pytest tests/engine/test_professional_income.py::test_full_receipt_recognizes_fee_and_withheld_tax_as_income
+      - pytest tests/engine/test_professional_income.py::test_income_component_policy_controls_cassa_and_bollo
+      - pytest tests/engine/test_projection.py::test_withheld_credits_reduce_irpef_balance_but_not_inps
     planned_engine:
       - engine/projection.py
       - engine/income_tax.py
     required_checks:
-      - source-reviewed component fixture
-      - cash, gross, withholding, and tax-credit reconciliation tests
+      - official source review for ritenuta/cassa/bollo applicability and bases
+      - PG confirmation of the income component policy
+      - cash, gross, withholding, and tax-credit reconciliation fixtures
       - no double counting with calculated liabilities
 
   - id: RULE-EU-B2B

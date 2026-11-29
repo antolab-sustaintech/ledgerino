@@ -84,6 +84,7 @@ def test_ledger_cash_basis_income_feeds_core_tax_projection() -> None:
         income_policy=policy,
         includes_forecast=False,
         other_taxable_income_cents=0,
+        other_irpef_credits_cents=0,
         rules=load_tax_core_rules(2026),
     )
     assert result.income.recognized_revenue_cents == 100_000
@@ -91,5 +92,8 @@ def test_ledger_cash_basis_income_feeds_core_tax_projection() -> None:
     assert result.taxes.professional_taxable_income_cents == 50_000
     assert result.taxes.inps.contribution_cents == 13_035
     assert result.taxes.irpef.net_tax_cents == 0
+    assert result.taxes.tax_withheld_credits_cents == 20_000
+    assert result.taxes.irpef_credit_excess_cents == 20_000
     assert result.taxes.total_estimated_taxes_cents == 13_035
+    assert result.taxes.total_cash_due_before_acconti_cents == 13_035
     assert any("test-cash-basis-policy" in warning for warning in result.warnings)

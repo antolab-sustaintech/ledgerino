@@ -17,6 +17,7 @@ Checkpoints 0, 1A, 1B, 2A, 2B, and 2C are implemented. There is no Streamlit UI 
 - Source-gated 2026 IRPEF and Gestione Separata calculations.
 - Monthly/quarterly IVA liquidations with credit carry-forward.
 - Cash-basis professional income and deductible-expense recognition from receipts and payments with an explicit component policy.
+- IRPEF withholding-credit settlement separated from tax burden and INPS.
 - Rule, traceability, and test audits.
 
 Read [`SPEC.md`](SPEC.md) for checkpoint status and scope, [`DOMAIN.md`](DOMAIN.md) for domain semantics, [`TRACEABILITY.md`](TRACEABILITY.md) for the assumption/rule-to-code-and-test map, and [`CHANGELOG.md`](CHANGELOG.md) for release history.
@@ -66,6 +67,8 @@ result = project_core_taxes(
     tax_year=2026,
     professional_taxable_income_cents=income,
     other_taxable_income_cents=0,
+    tax_withheld_credits_cents=0,
+    other_irpef_credits_cents=0,
     rules=load_tax_core_rules(2026),
 )
 print("INPS:        ", format_eur(result.inps.contribution_cents))

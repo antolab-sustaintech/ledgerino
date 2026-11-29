@@ -261,9 +261,11 @@ Evidence lives in `rules/2026.yaml`: Agenzia delle Entrate “F24 IVA periodica 
 - Actual/forecast selection remains separate.
 - Losses are reported but offset/carry-forward is unsupported; taxable income is floored at zero.
 - Assets, credit notes, category caps, mixed-use re-evaluation, and prior-period loss treatment remain unsupported with warnings.
-- Composed backend function passes derived taxable income into the core INPS/IRPEF projection while preserving policy and rule warnings.
+- Withholding credits are recognized from receipts and applied only against net IRPEF; excess credit is reported without refund or INPS offset.
+- Tax burden and cash due before acconti are distinct outputs.
+- Composed backend function passes derived taxable income and withholding credits into the core INPS/IRPEF projection while preserving policy and rule warnings.
 
-- **Gate:** `A-27` and `A-28` enforced; component-policy provenance is visible; allocation, withheld-income, expense, forecast, ordering, loss, unsupported-case, and ledger-to-core-tax tests pass. PG confirmation of the policy is still outstanding.
+- **Gate:** `A-27`, `A-28`, and `A-29` enforced; component-policy provenance is visible; allocation, withheld-income, expense, forecast, ordering, loss, credit-settlement, unsupported-case, and ledger-to-core-tax tests pass. PG confirmation of the policy is still outstanding.
 
 ### Checkpoint 2D: Remaining tax projection and ledger integration
 
@@ -307,7 +309,7 @@ The detailed matrix is maintained in [`TRACEABILITY.md`](TRACEABILITY.md) and ma
 
 ### 6.1 Current enforced assumptions
 
-`A-01` through `A-18`, `A-21`, and `A-22` through `A-28` are enforced. Their manifest entries name exact code symbols/paths and executable pytest node IDs. Representative checks:
+`A-01` through `A-18`, `A-21`, and `A-22` through `A-29` are enforced. Their manifest entries name exact code symbols/paths and executable pytest node IDs. Representative checks:
 
 ```text
 pytest tests/engine/test_money.py
@@ -341,7 +343,7 @@ python -m tools.rules_audit --year 2026
 python -m tools.rules_audit --year 2027 --research-brief
 ```
 
-Rule groups are `planned` or `partial`. `RULE-IRPEF`, `RULE-INPS`, and `RULE-IVA` calculate official-source 2026 amounts but remain `partial` because PG confirmation, addizionali, acconti, refunds, and the high-income mechanism are incomplete. No group is fully `enforced` as a complete tax model.
+Rule groups are `planned` or `partial`. `RULE-IRPEF`, `RULE-INPS`, `RULE-IVA`, and `RULE-INVOICE-COMPONENTS` calculate source-checked or explicitly classified 2026 amounts but remain `partial` because PG confirmation, addizionali, acconti, refunds, and the high-income mechanism are incomplete. No group is fully `enforced` as a complete tax model.
 
 ### 6.4 Standard completion check
 

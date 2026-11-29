@@ -293,6 +293,17 @@ These are assumptions already enforced by code. They are not tax-law conclusions
 - **Checks:**
   - `pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection`
 
+### A-29 IRPEF credit settlement
+
+- **Statement:** Tax withheld on recognized receipts and explicit PG-supplied IRPEF credits reduce only net IRPEF. They do not reduce INPS. Excess credit is reported separately; refund/offset behaviour is unsupported. Tax burden and cash due before acconti are separate fields.
+- **Specification:** [`DOMAIN.md` §5](DOMAIN.md#irpef-and-addizionali), [`SPEC.md` Checkpoint 2C](SPEC.md#checkpoint-2c-cash-basis-professional-income).
+- **Code:** `engine.professional_income.ProfessionalIncomeProjection.tax_withheld_credits_cents`, `engine.projection.project_core_taxes`, `engine.projection.CoreTaxProjection.total_cash_due_before_acconti_cents`.
+- **Checks:**
+  - `pytest tests/engine/test_professional_income.py::test_full_receipt_recognizes_fee_and_withheld_tax_as_income`
+  - `pytest tests/engine/test_projection.py::test_withheld_credits_reduce_irpef_balance_but_not_inps`
+  - `pytest tests/engine/test_projection.py::test_irpef_credit_excess_is_reported_not_offset_against_inps`
+  - `pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection`
+
 ## 2. Planned delivery assumptions
 
 These assumptions are documented but **not yet enforced**. They must be added to code and executable checks before their checkpoint is considered complete.
@@ -338,7 +349,7 @@ Status meanings:
 | `RULE-ADDIZIONALI` | `addizionali.regional`, `addizionali.municipal` | planned | `engine/income_tax.py` | Official Regione/Comune sources; zero, threshold, and acconto tests |
 | `RULE-INPS` | `inps.gestione_separata`, `inps.saldo_and_acconti` | partial | `engine/inps.py` | Professional rate/ceiling active from INPS circ. 8/2026; personal applicability, saldo/acconti, and PG confirmation pending |
 | `RULE-IVA` | `iva.periodicity_and_deadlines`, `iva.credit_carry_forward_or_refund`, `iva.december_acconto`, `iva.rounding_and_payment` | partial | `engine/iva.py` | Period, credit, interest, and nominal-deadline tests active; PG timing/eligibility confirmation, December acconto, refunds, payment rounding, and actual F24 reconciliation pending |
-| `RULE-INVOICE-COMPONENTS` | `ritenuta.applicability_and_base`, `cassa_rivalsa.applicability_and_base`, `bollo.domestic_applicability` | planned | `engine/projection.py`, `engine/income_tax.py` | Reviewed component fixture; cash/gross/tax-credit reconciliation tests |
+| `RULE-INVOICE-COMPONENTS` | `ritenuta.applicability_and_base`, `cassa_rivalsa.applicability_and_base`, `bollo.domestic_applicability` | partial | `engine/projection.py`, `engine/income_tax.py` | Explicit component policy and withholding-credit reconciliation active; official applicability/base review and PG confirmation pending |
 | `RULE-EU-B2B` | `eu_b2b_services.treatment`, `eu_b2b_services.bollo`, `eu_b2b_services.reporting` | partial | `engine/iva.py`, `engine/deadlines.py` | Legal place-of-supply, nature/bollo, VIES/Intrastat sources; domestic/EU ledger scope tests already exist |
 | `RULE-EXPENSES` | `expenses.category_treatment` | planned | `engine/projection.py`, `engine/depreciation.py` | Sourced per-category treatment; cap/mixed-use/private-use tests; category defaults cannot imply deductibility |
 | `RULE-ASSETS` | `assets.immediate_expensing`, `assets.depreciation` | planned | `engine/depreciation.py` | Sourced thresholds/coefficients; first-year, non-recoverable IVA, use-date, and multi-year tests |

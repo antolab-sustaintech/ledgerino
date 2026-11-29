@@ -146,6 +146,16 @@ Active values are `official_source_checked`, not `professionally_confirmed`. The
 
 `other_taxable_income_cents` and `other_credits_cents` may be supplied as aggregate PG-reviewed inputs for a calculated year. They have no source-specific logic; the rule pack must explicitly support where each aggregate enters the computation. Leaving them empty is different from professionally confirming zero. For the 2026 tax year, the user may instead rely on dated manual PG forecasts.
 
+Receipt withholding is tracked separately from the recognized income amount. It is a credit against net IRPEF, never an expense and never a reduction of INPS. Explicit PG-supplied IRPEF credits are combined with withholding for settlement only. The result distinguishes:
+
+- tax burden (`INPS + net IRPEF before credits`);
+- IRPEF credits available/applied;
+- IRPEF balance due after credits;
+- excess credits (refund/offset unsupported);
+- cash due before acconti (`INPS + IRPEF balance`).
+
+Withholding cannot reduce INPS or create a cash inflow in this model. Excess IRPEF credit remains visible and requires PG/accounting treatment.
+
 Rates applied to regional/municipal addizionali are explicit sourced inputs. IRAP must not be assumed either due or not due without an assumption and review status.
 
 ### Regime impatriati scenario
@@ -271,6 +281,7 @@ Traceability has two layers:
 | IVA period liquidation, credits, interest, and nominal deadlines | `A-26` |
 | Cash-basis income and deductible-expense recognition | `A-27` |
 | Ledger income composed into the core tax projection | `A-28` |
+| IRPEF withholding/credit settlement | `A-29` |
 
 A status of `enforced` requires all of the following: this domain description, a human traceability entry, at least one code reference, and at least one exact executable test. The traceability audit rejects a missing or stale link.
 

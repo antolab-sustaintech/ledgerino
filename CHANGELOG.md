@@ -21,7 +21,8 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Ve
 - Cash-basis professional income recognition from dated receipts, including partial-allocation reconciliation, withheld-tax income, and explicit invoice-component policy provenance.
 - Cash-basis deductible-expense recognition from dated payments, including partial allocation, non-recoverable IVA policy, and stored deductibility percentages.
 - Explicit loss reporting without unsupported offset or carry-forward behavior.
-- Ledger-to-core-tax composition that feeds derived taxable income into the INPS/IRPEF projection while preserving all review warnings.
+- Withholding-credit settlement against net IRPEF only, with separate tax burden, cash due, and excess-credit reporting.
+- Ledger-to-core-tax composition that feeds derived taxable income and withholding credits into the INPS/IRPEF projection while preserving all review warnings.
 - Structured rule audit with unresolved-rule reporting, research briefs, source metadata, and explicit carry-forward checks.
 - Machine-checked traceability between assumptions, rules, code symbols, pytest nodes, and documentation anchors.
 - Engine purity tests against clock, I/O, framework, network, filesystem, database, and binary-float access.

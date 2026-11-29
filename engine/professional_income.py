@@ -57,6 +57,7 @@ class IncomeRecognition:
     fee_component_cents: int
     cassa_rivalsa_component_cents: int
     bollo_component_cents: int
+    tax_withheld_cents: int
     taxable_income_cents: int
 
     def __post_init__(self) -> None:
@@ -65,6 +66,7 @@ class IncomeRecognition:
             ("fee_component_cents", self.fee_component_cents),
             ("cassa_rivalsa_component_cents", self.cassa_rivalsa_component_cents),
             ("bollo_component_cents", self.bollo_component_cents),
+            ("tax_withheld_cents", self.tax_withheld_cents),
             ("taxable_income_cents", self.taxable_income_cents),
         ):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
@@ -88,6 +90,7 @@ class ProfessionalIncomeProjection:
     deductible_expense_cents: int
     taxable_income_cents: int
     unrelieved_loss_cents: int
+    tax_withheld_credits_cents: int
     income_recognitions: tuple[IncomeRecognition, ...]
     expense_recognitions: tuple[ExpenseRecognition, ...]
     trace: Trace
@@ -195,6 +198,7 @@ def _income_recognitions(
                     fee_component_cents=fee_component,
                     cassa_rivalsa_component_cents=cassa_component,
                     bollo_component_cents=bollo_component,
+                    tax_withheld_cents=receipt.tax_withheld_cents,
                     taxable_income_cents=taxable_income,
                 )
             )
@@ -312,6 +316,7 @@ def calculate_professional_income(
     expense_items = tuple(item for item in expense_all if start <= item.recognition_date <= end)
     recognized_revenue = sum(item.taxable_income_cents for item in income_items)
     deductible_expenses = sum(item.deductible_expense_cents for item in expense_items)
+    tax_withheld = sum(item.tax_withheld_cents for item in income_items)
     net = recognized_revenue - deductible_expenses
     taxable_income = max(0, net)
     unrelieved_loss = max(0, -net)
@@ -350,6 +355,16 @@ def calculate_professional_income(
         )
         .add(
             TraceLine(
+                label="Tax withheld by customers",
+                formula="sum of withholding on recognized receipts; credit, not expense",
+                amount_cents=tax_withheld,
+                input_refs=tuple(
+                    f"receipt:{item.receipt_id}" for item in income_items if item.receipt_id
+                ),
+            )
+        )
+        .add(
+            TraceLine(
                 label="Deductible professional expenses",
                 formula="sum of deductible cost allocated to dated expense payments",
                 amount_cents=deductible_expenses,
@@ -375,6 +390,7 @@ def calculate_professional_income(
         deductible_expense_cents=deductible_expenses,
         taxable_income_cents=taxable_income,
         unrelieved_loss_cents=unrelieved_loss,
+        tax_withheld_credits_cents=tax_withheld,
         income_recognitions=income_items,
         expense_recognitions=expense_items,
         trace=trace,

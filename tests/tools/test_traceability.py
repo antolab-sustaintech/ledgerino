@@ -45,6 +45,7 @@ EXPECTED_REQUIREMENTS = {
     "A-26",
     "A-27",
     "A-28",
+    "A-29",
 }
 
 
@@ -64,11 +65,11 @@ def test_current_manifest_links_everything() -> None:
     assert {item["id"] for item in data["requirements"]} == EXPECTED_REQUIREMENTS
     enforced = [item for item in data["requirements"] if item["status"] == "enforced"]
     planned = [item for item in data["requirements"] if item["status"] == "planned"]
-    assert len(enforced) == 26
+    assert len(enforced) == 27
     assert len(planned) == 2
     assert all(item["planned_engine"] for item in planned)
     assert all(item["required_checks"] for item in planned)
-    assert "Requirements: 28 (26 enforced, 2 planned)" in summary(data)
+    assert "Requirements: 29 (27 enforced, 2 planned)" in summary(data)
     assert "Registry rules covered: 25" in summary(data)
 
 
@@ -156,6 +157,6 @@ def test_malformed_manifest_cannot_be_loaded(tmp_path: Path) -> None:
 def test_cli_audit_passes(capsys: pytest.CaptureFixture[str]) -> None:
     assert main([]) == 0
     output = capsys.readouterr().out
-    assert "Requirements: 28 (26 enforced, 2 planned)" in output
+    assert "Requirements: 29 (27 enforced, 2 planned)" in output
     assert "Registry rules covered: 25" in output
     assert "Validation: OK" in output
