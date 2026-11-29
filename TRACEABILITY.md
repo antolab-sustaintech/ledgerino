@@ -266,6 +266,33 @@ These are assumptions already enforced by code. They are not tax-law conclusions
   - `pytest tests/engine/test_iva.py::test_periodicity_eligibility_must_be_explicitly_confirmed`
   - `pytest tests/engine/test_iva.py::test_negative_opening_credit_is_rejected`
 
+### A-27 Cash-basis professional income and deductible expenses
+
+- **Statement:** Revenue is recognized on receipt dates, with invoice components allocated pro-rata across partial receipts and reconciled exactly at full collection. Expenses are recognized on payment dates, include only the caller-approved cost components, and apply the stored deductible percentage. Withheld tax counts as professional income, not cash. Loss treatment is unsupported and taxable income is floored at zero.
+- **Specification:** [`DOMAIN.md` §4](DOMAIN.md#cash-basis-professional-income-and-expenses), [`SPEC.md` Checkpoint 2C](SPEC.md#checkpoint-2c-cash-basis-professional-income).
+- **Code:** `engine.professional_income.CashBasisIncomePolicy`, `engine.professional_income.calculate_professional_income`, `engine.professional_income.ProfessionalIncomeProjection`.
+- **Checks:**
+  - `pytest tests/engine/test_professional_income.py::test_income_policy_provenance_is_surfaced`
+  - `pytest tests/engine/test_professional_income.py::test_full_receipt_recognizes_fee_and_withheld_tax_as_income`
+  - `pytest tests/engine/test_professional_income.py::test_partial_receipts_allocate_fee_pro_rata_and_sum_exactly`
+  - `pytest tests/engine/test_professional_income.py::test_income_component_policy_controls_cassa_and_bollo`
+  - `pytest tests/engine/test_professional_income.py::test_prior_period_receipt_is_used_for_allocation_but_not_current_income`
+  - `pytest tests/engine/test_professional_income.py::test_forecast_records_are_excluded_until_enabled`
+  - `pytest tests/engine/test_professional_income.py::test_deductible_expense_handles_nonrecoverable_iva_and_partial_payments`
+  - `pytest tests/engine/test_professional_income.py::test_nonrecoverable_iva_policy_changes_deductible_cost`
+  - `pytest tests/engine/test_professional_income.py::test_income_and_expense_totals_are_order_independent`
+  - `pytest tests/engine/test_professional_income.py::test_loss_is_reported_separately_and_floored_at_zero`
+  - `pytest tests/engine/test_professional_income.py::test_asset_treatment_and_draft_invoice_receipts_are_rejected`
+  - `pytest tests/engine/test_professional_income.py::test_unknown_invoice_or_expense_is_rejected`
+
+### A-28 Ledger-to-core-tax composition
+
+- **Statement:** Cash-basis taxable income from stored ledger records is passed into the core INPS/IRPEF projection. The composition preserves both the income-policy provenance warning and the tax-rule review warnings.
+- **Specification:** [`DOMAIN.md` §4](DOMAIN.md#cash-basis-professional-income-and-expenses), [`SPEC.md` Checkpoint 2C](SPEC.md#checkpoint-2c-cash-basis-professional-income).
+- **Code:** `engine.projection.project_ledger_core_taxes`, `engine.projection.LedgerCoreProjection`.
+- **Checks:**
+  - `pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection`
+
 ## 2. Planned delivery assumptions
 
 These assumptions are documented but **not yet enforced**. They must be added to code and executable checks before their checkpoint is considered complete.

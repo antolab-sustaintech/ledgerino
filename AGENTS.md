@@ -84,6 +84,7 @@ ledgerino/
     income_tax.py
     inps.py
     depreciation.py
+    professional_income.py  # cash-basis income/expense recognition
     projection.py
     target.py               # solves required receipts/fees using full projections
     trace.py

@@ -196,8 +196,9 @@ Current status:
 - **Checkpoint 1A:** complete.
 - **Checkpoint 1B:** complete.
 - **Checkpoint 2A:** complete.
-- **Checkpoint 2B:** implemented, pending review.
-- **Checkpoint 2C onward:** not started.
+- **Checkpoint 2B:** complete.
+- **Checkpoint 2C:** implemented, pending review.
+- **Checkpoint 2D onward:** not started.
 
 ### Checkpoint 0: Foundation
 
@@ -251,17 +252,30 @@ Evidence lives in `rules/2026.yaml`: Agenzia delle Entrate “F24 IVA periodica 
 
 - **Gate:** `A-26` enforced and `RULE-IVA` partial; all rule-gate, movement, credit, interest, deadline, and unsupported-case tests pass. PG confirmation remains outstanding.
 
-### Checkpoint 2C: Remaining tax projection and ledger integration
+### Checkpoint 2C: Cash-basis professional income
+
+- Source-independent recognition engine over ledger records, with a mandatory caller-supplied component policy and review status.
+- Professional income recognized on receipt dates; withheld tax counts as income, not customer cash.
+- Partial collections allocated pro-rata across invoice fee/rivalsa/bollo components, reconciling exactly on full collection.
+- Deductible expenses recognized on payment dates; partial payments allocated pro-rata; non-recoverable IVA inclusion and deductible percentage are explicit inputs.
+- Actual/forecast selection remains separate.
+- Losses are reported but offset/carry-forward is unsupported; taxable income is floored at zero.
+- Assets, credit notes, category caps, mixed-use re-evaluation, and prior-period loss treatment remain unsupported with warnings.
+- Composed backend function passes derived taxable income into the core INPS/IRPEF projection while preserving policy and rule warnings.
+
+- **Gate:** `A-27` and `A-28` enforced; component-policy provenance is visible; allocation, withheld-income, expense, forecast, ordering, loss, unsupported-case, and ledger-to-core-tax tests pass. PG confirmation of the policy is still outstanding.
+
+### Checkpoint 2D: Remaining tax projection and ledger integration
 
 Before completing this checkpoint, request two or three commercialista-worked 2026-2027 examples covering representative cases, including EU B2B services and the impatriati scenario. Preserve them as professionally confirmed fixtures only after review.
 
 Implement and review in this order, with independent tests at each step:
 
-1. Annual cash-basis professional income and deductible-expense derivation from ledger records.
-2. Full INPS applicability assumptions and saldo/acconti without automatically applying the impatriati direct-tax benefit.
-3. Addizionali, aggregate PG inputs/credits, ritenute, and baseline versus reviewed impatriati treatment.
-4. IVA December acconto, annual return, refunds or explicit rejection, and F24 briefing.
-5. Separate saldo/acconti for IVA, INPS, and direct taxes, integrated into the dated 2026-2027 cash calendar.
+1. Full INPS applicability assumptions and saldo/acconti without automatically applying the impatriati direct-tax benefit.
+2. Addizionali, aggregate PG inputs/credits, ritenute, and baseline versus reviewed impatriati treatment.
+3. IVA December acconto, annual return, refunds or explicit rejection, and F24 briefing.
+4. Separate saldo/acconti for IVA, INPS, and direct taxes, integrated into the dated 2026-2027 cash calendar.
+5. Complete end-to-end projection from stored ledger records, including acconti/addizionali/ritenute/impatriati and the cash calendar.
 
 No revenue-reactive invoicing solver until the relevant projection fixtures have been reviewed. Fixed-manual-forecast planning may proceed only with its non-reactive warning.
 
@@ -293,7 +307,7 @@ The detailed matrix is maintained in [`TRACEABILITY.md`](TRACEABILITY.md) and ma
 
 ### 6.1 Current enforced assumptions
 
-`A-01` through `A-18`, `A-21`, and `A-22` through `A-26` are enforced. Their manifest entries name exact code symbols/paths and executable pytest node IDs. Representative checks:
+`A-01` through `A-18`, `A-21`, and `A-22` through `A-28` are enforced. Their manifest entries name exact code symbols/paths and executable pytest node IDs. Representative checks:
 
 ```text
 pytest tests/engine/test_money.py
@@ -306,6 +320,8 @@ pytest tests/engine/test_inps.py
 pytest tests/engine/test_projection.py
 pytest tests/engine/test_iva_rules.py
 pytest tests/engine/test_iva.py
+pytest tests/engine/test_professional_income.py
+pytest tests/engine/test_ledger_projection.py
 pytest tests/db/test_migrations.py
 pytest tests/db/test_repository.py
 pytest tests/db/test_export.py

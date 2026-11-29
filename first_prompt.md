@@ -1,6 +1,6 @@
 # Ledgerino bootstrap prompt: Checkpoint 0 and Checkpoint 1A
 
-> **Status:** this is the historical bootstrap prompt for Checkpoints 0 and 1A. Checkpoints 0, 1A, 1B, and 2A are complete; Checkpoint 2B is implemented pending review. Do not rerun this prompt against the current repository. Use `SPEC.md` for checkpoint status and requirements.
+> **Status:** this is the historical bootstrap prompt for Checkpoints 0 and 1A. Checkpoints 0, 1A, 1B, 2A, and 2B are complete; Checkpoint 2C is implemented pending review. Do not rerun this prompt against the current repository. Use `SPEC.md` for checkpoint status and requirements.
 
 You are building **Ledgerino**, a local-first shadow ledger and cash planner for one Italian freelance p.IVA in regime ordinario.
 

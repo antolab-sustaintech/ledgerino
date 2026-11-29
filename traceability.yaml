@@ -344,6 +344,39 @@ requirements:
       - pytest tests/engine/test_iva.py::test_periodicity_eligibility_must_be_explicitly_confirmed
       - pytest tests/engine/test_iva.py::test_negative_opening_credit_is_rejected
 
+  - id: A-27
+    statement: Cash-basis income and deductible expenses use an explicit reviewed component policy and pro-rata partial allocations; assets, credit notes, caps, and loss offset are unsupported.
+    doc: TRACEABILITY.md#a-27-cash-basis-professional-income-and-deductible-expenses
+    status: enforced
+    code:
+      - engine.professional_income.CashBasisIncomePolicy
+      - engine.professional_income.calculate_professional_income
+      - engine.professional_income.ProfessionalIncomeProjection
+    checks:
+      - pytest tests/engine/test_professional_income.py::test_income_policy_provenance_is_surfaced
+      - pytest tests/engine/test_professional_income.py::test_full_receipt_recognizes_fee_and_withheld_tax_as_income
+      - pytest tests/engine/test_professional_income.py::test_partial_receipts_allocate_fee_pro_rata_and_sum_exactly
+      - pytest tests/engine/test_professional_income.py::test_income_component_policy_controls_cassa_and_bollo
+      - pytest tests/engine/test_professional_income.py::test_prior_period_receipt_is_used_for_allocation_but_not_current_income
+      - pytest tests/engine/test_professional_income.py::test_forecast_records_are_excluded_until_enabled
+      - pytest tests/engine/test_professional_income.py::test_deductible_expense_handles_nonrecoverable_iva_and_partial_payments
+      - pytest tests/engine/test_professional_income.py::test_nonrecoverable_iva_policy_changes_deductible_cost
+      - pytest tests/engine/test_professional_income.py::test_income_and_expense_totals_are_order_independent
+      - pytest tests/engine/test_professional_income.py::test_loss_is_reported_separately_and_floored_at_zero
+      - pytest tests/engine/test_professional_income.py::test_asset_treatment_and_draft_invoice_receipts_are_rejected
+      - pytest tests/engine/test_professional_income.py::test_actual_settlement_of_forecast_document_is_rejected
+      - pytest tests/engine/test_professional_income.py::test_unknown_invoice_or_expense_is_rejected
+
+  - id: A-28
+    statement: Ledger-derived cash-basis income is passed into the core INPS/IRPEF projection without bypassing either source gate or warning layer.
+    doc: TRACEABILITY.md#a-28-ledger-to-core-tax-composition
+    status: enforced
+    code:
+      - engine.projection.project_ledger_core_taxes
+      - engine.projection.LedgerCoreProjection
+    checks:
+      - pytest tests/engine/test_ledger_projection.py::test_ledger_cash_basis_income_feeds_core_tax_projection
+
 rule_groups:
   - id: RULE-IRPEF
     statement: Progressive IRPEF, detrazioni, deductions, and high-income interactions.

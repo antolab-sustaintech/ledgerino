@@ -10,12 +10,13 @@ Ledgerino is not an official accounting system, e-invoicing product, tax return,
 
 ## Current status
 
-Checkpoints 0, 1A, 1B, 2A, and 2B are implemented. There is no Streamlit UI yet. The current useful backend pieces are:
+Checkpoints 0, 1A, 1B, 2A, 2B, and 2C are implemented. There is no Streamlit UI yet. The current useful backend pieces are:
 
 - SQLite ledger schema and raw CSV export.
 - Deterministic pre-tax monthly cash calendar.
 - Source-gated 2026 IRPEF and Gestione Separata calculations.
 - Monthly/quarterly IVA liquidations with credit carry-forward.
+- Cash-basis professional income and deductible-expense recognition from receipts and payments with an explicit component policy.
 - Rule, traceability, and test audits.
 
 Read [`SPEC.md`](SPEC.md) for checkpoint status and scope, [`DOMAIN.md`](DOMAIN.md) for domain semantics, [`TRACEABILITY.md`](TRACEABILITY.md) for the assumption/rule-to-code-and-test map, and [`CHANGELOG.md`](CHANGELOG.md) for release history.

@@ -76,6 +76,21 @@ An expense records supplier/document data, actual or expected payments, category
 
 Category entries are only suggested input defaults. They do not prove that an expense is deductible. Personal expenses and owner draws are separate from business expenses.
 
+### Cash-basis professional income and expenses
+
+Checkpoint 2C adds a pure recognition engine over stored invoices, receipts, expenses, and expense payments. It is deliberately separate from tax-rate calculations.
+
+- Professional income is recognized on **receipt dates**, not invoice issue dates.
+- A receipt's allocated amount is cash received plus tax withheld. Withheld tax is therefore part of professional income even though it is not a customer cash inflow.
+- For partial receipts, each invoice component is allocated pro-rata by cumulative allocated receipts over invoice total; cumulative rounding reconciles exactly when the invoice is fully collected.
+- Net fees, cassa/rivalsa, and bollo are separate components. The caller must supply an explicit `CashBasisIncomePolicy` deciding which components are taxable, plus its policy ID and review status. There is no hidden default.
+- Deductible expenses are recognized on **payment dates**. Partial payments allocate the total deductible cost pro-rata with cumulative rounding.
+- Expense cost can include non-recoverable IVA only when the explicit policy says so; the stored deductible percentage is then applied.
+- Asset depreciation, credit notes, category caps, mixed-use re-evaluation, and loss carry-forward/offset are unsupported. They raise or warn rather than being guessed.
+- If deductible expenses exceed recognized income, the loss is reported separately and taxable income is floored at zero until loss treatment is reviewed.
+
+The policy is not stored as a rule-pack value yet. Its identity and review status travel with the calculation result and must be visible to the user.
+
 ### Asset
 
 An asset needs its cost base, relevant non-recoverable IVA treatment, payment/use dates, coefficient, first-year rule, and business-use assumption. Capitalization is not a user-selectable tax optimization switch.
@@ -254,6 +269,8 @@ Traceability has two layers:
 | Gestione Separata core contribution | `A-24` |
 | Core projection ordering and scope warnings | `A-25` |
 | IVA period liquidation, credits, interest, and nominal deadlines | `A-26` |
+| Cash-basis income and deductible-expense recognition | `A-27` |
+| Ledger income composed into the core tax projection | `A-28` |
 
 A status of `enforced` requires all of the following: this domain description, a human traceability entry, at least one code reference, and at least one exact executable test. The traceability audit rejects a missing or stale link.
 

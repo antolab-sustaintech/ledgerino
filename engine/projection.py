@@ -4,6 +4,7 @@ This slice deliberately excludes addizionali, ritenute, credits, acconti/saldi,
 and cash dates. It accepts net professional taxable income as a supplied input.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from engine.income_tax import (
@@ -11,6 +12,12 @@ from engine.income_tax import (
     calculate_irpef,
 )
 from engine.inps import InpsCalculation, calculate_inps
+from engine.models import Expense, ExpensePayment, Invoice, Receipt
+from engine.professional_income import (
+    CashBasisIncomePolicy,
+    ProfessionalIncomeProjection,
+    calculate_professional_income,
+)
 from engine.rules import TaxCoreRules
 from engine.trace import Trace
 
@@ -27,6 +34,14 @@ class CoreTaxProjection:
     inps: InpsCalculation
     irpef: IrpefCalculation
     total_estimated_taxes_cents: int
+    trace: Trace
+    warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class LedgerCoreProjection:
+    income: ProfessionalIncomeProjection
+    taxes: CoreTaxProjection
     trace: Trace
     warnings: tuple[str, ...]
 
@@ -88,4 +103,46 @@ def project_core_taxes(
         total_estimated_taxes_cents=total_estimated_taxes,
         trace=trace,
         warnings=tuple(warnings),
+    )
+
+
+def project_ledger_core_taxes(
+    *,
+    tax_year: int,
+    invoices: Iterable[Invoice],
+    receipts: Iterable[Receipt],
+    expenses: Iterable[Expense],
+    expense_payments: Iterable[ExpensePayment],
+    income_policy: CashBasisIncomePolicy,
+    includes_forecast: bool,
+    other_taxable_income_cents: int,
+    rules: TaxCoreRules,
+) -> LedgerCoreProjection:
+    """Derive cash-basis taxable income and feed it into the core tax projection."""
+    income = calculate_professional_income(
+        tax_year=tax_year,
+        invoices=invoices,
+        receipts=receipts,
+        expenses=expenses,
+        expense_payments=expense_payments,
+        policy=income_policy,
+        includes_forecast=includes_forecast,
+    )
+    taxes = project_core_taxes(
+        tax_year=tax_year,
+        professional_taxable_income_cents=income.taxable_income_cents,
+        other_taxable_income_cents=other_taxable_income_cents,
+        rules=rules,
+    )
+    warnings = income.warnings + taxes.warnings
+    trace = Trace(
+        f"{tax_year} ledger-to-core-tax projection",
+        lines=income.trace.lines + taxes.trace.lines,
+        warnings=warnings,
+    )
+    return LedgerCoreProjection(
+        income=income,
+        taxes=taxes,
+        trace=trace,
+        warnings=warnings,
     )
