@@ -284,6 +284,8 @@ Traceability has two layers:
 | IRPEF withholding/credit settlement | `A-29` |
 | Selectable settings with red-triangle confidence flags | `A-30` |
 | Local settings persistence and localhost-only UI | `A-31` |
+| Italian/English UI translation and navigation | `A-32` |
+| Contextual settings helpers | `A-33` |
 
 A status of `enforced` requires all of the following: this domain description, a human traceability entry, at least one code reference, and at least one exact executable test. The traceability audit rejects a missing or stale link.
 
@@ -317,13 +319,13 @@ The rule audit proves metadata completeness; the typed gate proves only structur
 
 The Settings page exposes policy choices that would otherwise be hidden assumptions:
 
-- IVA periodicity and confirmed eligibility.
-- IVA December acconto method.
+- IVA periodicity, confirmed eligibility, credit handling, and December acconto method.
 - INPS profile, applicability confirmation, and acconto method.
 - Whether net fees, cassa/rivalsa, bollo, and non-recoverable IVA enter income/cost.
-- Regione, Comune, and provisional addizionale rates.
+- Regione, Comune, provisional addizionale rates, and exemption thresholds.
 - IRPEF acconto method.
-- Impatriati scenario, taxable inclusion percentage, and cap.
+- Impatriati eligibility confirmation, scenario toggle, taxable inclusion percentage, and cap.
+- Planning horizon, collection lag, safety buffer, and owner-draw target.
 
 Every setting has one review status:
 
@@ -333,7 +335,9 @@ Every setting has one review status:
 
 Selecting a value does **not** verify it. A red triangle means the value is usable for exploratory planning but must not be represented as confirmed. Settings are persisted in the local `assumptions` table and may be overridden per scenario.
 
-Settings do not block calculation. They make the uncertainty explicit and selectable. The Streamlit app binds to `127.0.0.1` and disables usage telemetry by default.
+Settings do not block calculation. They make the uncertainty explicit and selectable. The page groups settings, collapses source notes, offers an “unverified only” review filter, and includes contextual helpers for IVA turnover eligibility, selected income components, unsupported INPS profiles, unconfirmed impatriati, and planning assumptions.
+
+The Streamlit shell defaults to Italian and can switch to English. Navigation, page copy, group headings, setting labels, options, statuses, warnings, and helpers come from key-identical locale catalogs. The app binds to `127.0.0.1` and disables usage telemetry by default.
 
 ## 12. CSV ledger export
 

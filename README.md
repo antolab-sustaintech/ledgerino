@@ -10,7 +10,7 @@ Ledgerino is not an official accounting system, e-invoicing product, tax return,
 
 ## Current status
 
-Checkpoints 0, 1A, 1B, 2A, 2B, and 2C are implemented. Only a Settings UI exists so far. The current useful pieces are:
+Checkpoints 0, 1A, 1B, 2A, 2B, and 2C are implemented. Only an overview and Settings UI exist so far. The current useful pieces are:
 
 - SQLite ledger schema and raw CSV export.
 - Deterministic pre-tax monthly cash calendar.
@@ -19,15 +19,15 @@ Checkpoints 0, 1A, 1B, 2A, 2B, and 2C are implemented. Only a Settings UI exists
 - Cash-basis professional income and deductible-expense recognition from receipts and payments with an explicit component policy.
 - IRPEF withholding-credit settlement separated from tax burden and INPS.
 - Rule, traceability, and test audits.
-- Local Streamlit settings page with red-triangle flags for unverified assumptions.
+- Bilingual Italian/English Streamlit shell with an overview and grouped settings page, red-triangle flags, review filters, and contextual helpers.
 
-The full application UI is not built yet; only the Settings page is available. Run it with:
+The full data-entry and projection UI is not built yet; the bilingual shell, overview, and Settings page are available. Run it with:
 
 ```bash
 streamlit run app/Home.py
 ```
 
-The local database defaults to `~/.ledgerino/ledgerino.sqlite3`; set `LEDGERINO_DB` to use another path. The app binds to `127.0.0.1` and disables Streamlit usage telemetry.
+The local database defaults to `~/.ledgerino/ledgerino.sqlite3`; set `LEDGERINO_DB` to use another path. The app binds to `127.0.0.1`, disables Streamlit usage telemetry, and defaults to Italian with an English switch.
 
 Read [`SPEC.md`](SPEC.md) for checkpoint status and scope, [`DOMAIN.md`](DOMAIN.md) for domain semantics, [`TRACEABILITY.md`](TRACEABILITY.md) for the assumption/rule-to-code-and-test map, and [`CHANGELOG.md`](CHANGELOG.md) for release history.
 

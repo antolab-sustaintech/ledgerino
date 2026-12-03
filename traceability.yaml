@@ -400,13 +400,41 @@ requirements:
       - engine.settings.SettingState.red_flag
       - engine.settings.income_policy_from_settings
       - "app/pages/1_Settings.py::🔺"
-      - "app/Home.py::🔺"
+      - "app/locales/it.yaml::🔺"
+      - "app/locales/en.yaml::🔺"
     checks:
       - pytest tests/engine/test_settings.py::test_catalog_keys_are_unique_and_every_default_is_unverified
       - pytest tests/engine/test_settings.py::test_review_status_and_red_flags
       - pytest tests/engine/test_settings.py::test_income_policy_maps_settings_and_preserves_red_status
       - pytest tests/tools/test_settings_ui.py::test_settings_page_exposes_flagged_toggles_and_selects
       - pytest tests/tools/test_settings_ui.py::test_settings_form_saves_and_clears_a_red_flag
+
+  - id: A-32
+    statement: The UI shell and settings are bilingual Italian/English with Italian as default, translated navigation, and persisted language selection.
+    doc: TRACEABILITY.md#a-32-bilingual-ui-shell
+    status: enforced
+    code:
+      - app.i18n.Translator
+      - app.i18n.translation_keys
+      - app.ui.render_language_selector
+      - "app/Home.py::st.navigation"
+      - "app/locales/it.yaml::🔺"
+      - "app/locales/en.yaml::🔺"
+    checks:
+      - pytest tests/app/test_i18n.py::test_language_catalogs_have_identical_keys
+      - pytest tests/app/test_i18n.py::test_every_setting_and_option_has_translations
+      - pytest tests/app/test_i18n.py::test_translation_formatting_and_normalization
+      - pytest tests/tools/test_settings_ui.py::test_language_switch_translates_the_shell
+
+  - id: A-33
+    statement: Settings provide contextual helpers for IVA turnover thresholds, income-component inclusion, unsupported INPS profiles, unconfirmed impatriati, and planning summaries without mutating values.
+    doc: TRACEABILITY.md#a-33-settings-helpers
+    status: enforced
+    code:
+      - "app/pages/1_Settings.py::render_group_helper"
+      - rulebook.load_iva_rules
+    checks:
+      - pytest tests/tools/test_settings_ui.py::test_iva_turnover_helper_reports_threshold_information
 
   - id: A-31
     statement: Settings persist locally as typed JSON assumptions with separate scenario support and a local-only Streamlit database path.

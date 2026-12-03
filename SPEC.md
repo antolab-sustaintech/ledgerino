@@ -47,7 +47,9 @@ As the user, I enter my opening business cash, safety buffer, planning horizon, 
 - Settings are toggles, menus, or explicit text inputs. Any status other than professionally confirmed is marked with a red triangle.
 - Unverified settings remain usable for exploratory calculations; they do not block progress and are never silently promoted.
 - Settings persist locally and can be overridden per scenario; the app binds to localhost and disables telemetry.
-- Settings cover IVA periodicity/eligibility, INPS profile/applicability, income component policy, addizionali, acconto methods, and impatriati parameters.
+- Settings cover IVA periodicity/eligibility/credit handling, INPS profile/applicability, income component policy, addizionali, acconto methods, impatriati parameters, and planning assumptions.
+- The UI defaults to Italian and offers an English switch for navigation, page copy, settings, options, and verification statuses.
+- Settings are presented by group with collapsed source notes, an unverified-only filter, summary counts, and contextual guidance.
 
 ### US-2: Record invoices and collections
 
@@ -201,7 +203,7 @@ Current status:
 - **Checkpoint 1B:** complete.
 - **Checkpoint 2A:** complete.
 - **Checkpoint 2B:** complete.
-- **Checkpoint 2C:** implemented; Settings page landed early to expose configurable assumptions.
+- **Checkpoint 2C:** implemented; Settings page and bilingual app shell landed early to expose configurable assumptions.
 - **Checkpoint 2D onward:** not started.
 
 ### Checkpoint 0: Foundation
@@ -313,7 +315,7 @@ The detailed matrix is maintained in [`TRACEABILITY.md`](TRACEABILITY.md) and ma
 
 ### 6.1 Current enforced assumptions
 
-`A-01` through `A-18`, `A-21`, and `A-22` through `A-29` are enforced. Their manifest entries name exact code symbols/paths and executable pytest node IDs. Representative checks:
+`A-01` through `A-18`, `A-21`, and `A-22` through `A-33` are enforced. Their manifest entries name exact code symbols/paths and executable pytest node IDs. Representative checks:
 
 ```text
 pytest tests/engine/test_money.py
@@ -328,6 +330,7 @@ pytest tests/engine/test_iva_rules.py
 pytest tests/engine/test_iva.py
 pytest tests/engine/test_professional_income.py
 pytest tests/engine/test_ledger_projection.py
+pytest tests/app/test_i18n.py
 pytest tests/db/test_migrations.py
 pytest tests/db/test_repository.py
 pytest tests/db/test_export.py

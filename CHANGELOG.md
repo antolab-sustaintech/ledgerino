@@ -26,7 +26,9 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Ve
 - Structured rule audit with unresolved-rule reporting, research briefs, source metadata, and explicit carry-forward checks.
 - Machine-checked traceability between assumptions, rules, code symbols, pytest nodes, and documentation anchors.
 - Engine purity tests against clock, I/O, framework, network, filesystem, database, and binary-float access.
-- Local Streamlit settings page with persisted toggles/menus for periodicity, INPS profile, income components, addizionali, acconto methods, and impatriati, with red-triangle flags for unverified assumptions.
+- Local Streamlit shell with Italian/English switching, translated navigation, overview metrics, and persisted language selection.
+- Grouped settings page with compact toggles/menus, planning assumptions, contextual guidance, collapsed source notes, an unverified-only review filter, and red-triangle flags for unverified assumptions.
+- Contextual helpers for IVA turnover eligibility, income-component inclusion, unsupported INPS profiles, unconfirmed impatriati, and planning summaries.
 - Reproducible development setup through `pyproject.toml`, pinned `requirements-dev.txt`, and project documentation.
 
 ### Still to complete before 0.1.0

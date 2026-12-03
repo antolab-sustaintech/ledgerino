@@ -101,9 +101,15 @@ ledgerino/
       001_initial.sql
       002_owner_draws.sql
   app/
-    Home.py
+    Home.py                 # localized navigation shell
+    i18n.py                 # translation catalogs and localized formatting
+    ui.py                   # shared Streamlit language state/selector
+    locales/
+      it.yaml
+      en.yaml
     pages/
-      1_Settings.py         # toggles/menus with red-triangle flags
+      home.py               # localized overview
+      1_Settings.py         # grouped toggles/menus with red-triangle flags
   tools/
     rules_audit.py          # offline validation and optional public-source checks
     traceability_audit.py   # validates doc/code/test/rule links
@@ -128,9 +134,10 @@ Do not add dependencies or directories for possible future features.
 9. **No invented tax rules.** Unknown rules are placeholders tagged `TO_VERIFY` and excluded from claims of compliance. A calculation may load only rules whose status is at least `official_source_checked` and whose value/status structure passes the typed rule gate. `official_source_checked` still requires PG application review; provisional/null rules must raise before calculation.
 10. **No silent legal choices.** IVA periodicity, EU place-of-supply treatment, impatriati eligibility/treatment, INPS regime, asset treatment, and similar choices are explicit assumptions with provenance. Impatriati never changes INPS or IVA without a separate reviewed rule. Zero other taxable income/credits requires explicit confirmation; missing is not zero.
 11. **Unverified settings do not block planning.** They are selectable and persisted, but every value not marked `professional_confirmed` must carry a red-triangle indicator. Saving, selecting, or defaulting a value must never silently mark it verified.
-12. **Privacy is the default.** Financial records and attachments never leave the machine. Optional regulatory checks request only public documents and are manually invoked. The Streamlit UI binds to localhost and disables usage telemetry.
-13. **Keep the code boring.** Small modules, direct SQL, explicit conversions, and no speculative abstraction.
-14. **Do not perform git mutations unless the user explicitly asks.**
+12. **UI copy is bilingual.** Italian is the default and English is switchable. UI labels, descriptions, options, statuses, navigation, warnings, and errors must use the locale catalogs, not hardcoded page strings. Both catalogs must have identical keys.
+13. **Privacy is the default.** Financial records and attachments never leave the machine. Optional regulatory checks request only public documents and are manually invoked. The Streamlit UI binds to localhost and disables usage telemetry.
+14. **Keep the code boring.** Small modules, direct SQL, explicit conversions, and no speculative abstraction.
+15. **Do not perform git mutations unless the user explicitly asks.**
 
 ## 5. Required accounting distinctions
 

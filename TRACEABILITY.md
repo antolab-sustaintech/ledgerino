@@ -328,6 +328,25 @@ These are assumptions already enforced by code. They are not tax-law conclusions
   - `pytest tests/db/test_db_settings.py::test_database_path_can_be_overridden`
   - `pytest tests/tools/test_settings_ui.py::test_settings_page_exposes_flagged_toggles_and_selects`
 
+### A-32 Bilingual UI shell
+
+- **Statement:** The Streamlit shell defaults to Italian, can switch to English, persists the selection in session/query parameters, and translates navigation, page headings, groups, setting labels/help, options, and review statuses from complete key-identical catalogs.
+- **Specification:** [`SPEC.md` US-1](SPEC.md#us-1-set-up-the-planning-position).
+- **Code:** `app.i18n.Translator`, `app.i18n.translation_keys`, `app.ui.render_language_selector`, `app/Home.py`, `app/locales/it.yaml`, `app/locales/en.yaml`.
+- **Checks:**
+  - `pytest tests/app/test_i18n.py::test_language_catalogs_have_identical_keys`
+  - `pytest tests/app/test_i18n.py::test_every_setting_and_option_has_translations`
+  - `pytest tests/app/test_i18n.py::test_translation_formatting_and_normalization`
+  - `pytest tests/tools/test_settings_ui.py::test_language_switch_translates_the_shell`
+
+### A-33 Settings helpers
+
+- **Statement:** Settings provide non-mutating contextual helpers: quarterly IVA turnover comparison using the sourced threshold, current income-component inclusion summary, unsupported INPS-profile warning, unconfirmed-impatriati warning, and planning summary.
+- **Specification:** [`SPEC.md` US-1](SPEC.md#us-1-set-up-the-planning-position).
+- **Code:** `app.pages.1_Settings.render_group_helper`, `rulebook.load_iva_rules`.
+- **Checks:**
+  - `pytest tests/tools/test_settings_ui.py::test_iva_turnover_helper_reports_threshold_information`
+
 ## 2. Planned delivery assumptions
 
 These assumptions are documented but **not yet enforced**. They must be added to code and executable checks before their checkpoint is considered complete.

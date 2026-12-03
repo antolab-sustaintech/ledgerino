@@ -24,27 +24,26 @@ class SettingKind(StrEnum):
     TEXT = "text"
     PERCENT = "percent"
     MONEY_EUR = "money_eur"
+    INTEGER = "integer"
 
 
 @dataclass(frozen=True, slots=True)
 class SettingOption:
     value: str
-    label: str
+    label_key: str
 
 
 @dataclass(frozen=True, slots=True)
 class SettingDefinition:
     key: str
     group: str
-    label: str
-    description: str
     kind: SettingKind
     default_json: str
     choices: tuple[SettingOption, ...] = ()
 
     def __post_init__(self) -> None:
-        if not self.key.strip() or not self.label.strip() or not self.group.strip():
-            raise SettingsError("setting key, label, and group must not be empty")
+        if not self.key.strip() or not self.group.strip():
+            raise SettingsError("setting key and group must not be empty")
         if self.kind is SettingKind.SELECT:
             values = {choice.value for choice in self.choices}
             if not values:
@@ -123,6 +122,9 @@ def validate_setting_value(definition: SettingDefinition, value_json: str) -> ob
         _parse_percent(value, definition.key)
     elif definition.kind is SettingKind.MONEY_EUR:
         _parse_decimal_string(value, definition.key)
+    elif definition.kind is SettingKind.INTEGER:
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise SettingsError(f"{definition.key} must be a non-negative integer")
     else:
         raise SettingsError(f"unsupported setting kind {definition.kind}")
     if isinstance(value, float):
@@ -157,167 +159,182 @@ def parse_setting_state(
     )
 
 
-IVA_MONTHLY = SettingOption("monthly", "Monthly")
-IVA_QUARTERLY = SettingOption("quarterly", "Quarterly")
+IVA_MONTHLY = SettingOption("monthly", "option.iva.monthly")
+IVA_QUARTERLY = SettingOption("quarterly", "option.iva.quarterly")
 INPS_STANDARD = SettingOption(
     "not_other_coverage_not_pensioner",
-    "Professional, not pensioner and no other mandatory scheme",
+    "option.inps.standard",
 )
 INPS_OTHER = SettingOption(
     "other_coverage_or_pensioner",
-    "Pensioner or covered by another mandatory scheme (not implemented)",
+    "option.inps.other",
 )
-ACCONTO_STORICO = SettingOption("storico", "Storico")
-ACCONTO_PREVISIONALE = SettingOption("previsionale", "Previsionale")
-IVA_ACCONTO_ANALITICO = SettingOption("analitico", "Analitico")
+ACCONTO_STORICO = SettingOption("storico", "option.acconto.storico")
+ACCONTO_PREVISIONALE = SettingOption("previsionale", "option.acconto.previsionale")
+IVA_ACCONTO_ANALITICO = SettingOption("analitico", "option.acconto.analitico")
+IVA_CREDIT_CARRY = SettingOption("carry_forward", "option.iva.credit_carry")
+IVA_CREDIT_REFUND = SettingOption("refund_request", "option.iva.credit_refund")
 
 SETTINGS_CATALOG: tuple[SettingDefinition, ...] = (
     SettingDefinition(
         key="iva.periodicity",
-        group="IVA",
-        label="IVA periodicity",
-        description="Select monthly or quarterly IVA liquidation.",
+        group="iva",
         kind=SettingKind.SELECT,
         default_json='"monthly"',
         choices=(IVA_MONTHLY, IVA_QUARTERLY),
     ),
     SettingDefinition(
         key="iva.periodicity_eligibility_confirmed",
-        group="IVA",
-        label="Periodicity eligibility confirmed",
-        description="Confirm prior-year turnover allows the selected periodicity.",
+        group="iva",
         kind=SettingKind.TOGGLE,
         default_json="false",
     ),
     SettingDefinition(
         key="iva.acconto_method",
-        group="IVA",
-        label="IVA December acconto method",
-        description="Select storico, previsionale, or analitico.",
+        group="iva",
         kind=SettingKind.SELECT,
         default_json='"previsionale"',
         choices=(ACCONTO_STORICO, ACCONTO_PREVISIONALE, IVA_ACCONTO_ANALITICO),
     ),
     SettingDefinition(
+        key="iva.credit_handling",
+        group="iva",
+        kind=SettingKind.SELECT,
+        default_json='"carry_forward"',
+        choices=(IVA_CREDIT_CARRY, IVA_CREDIT_REFUND),
+    ),
+    SettingDefinition(
         key="inps.profile",
-        group="INPS",
-        label="INPS profile",
-        description="Select the Gestione Separata contribution profile.",
+        group="inps",
         kind=SettingKind.SELECT,
         default_json='"not_other_coverage_not_pensioner"',
         choices=(INPS_STANDARD, INPS_OTHER),
     ),
     SettingDefinition(
         key="inps.applicability_confirmed",
-        group="INPS",
-        label="Gestione Separata applicability confirmed",
-        description="Confirm the activity is subject to Gestione Separata.",
+        group="inps",
         kind=SettingKind.TOGGLE,
         default_json="false",
     ),
     SettingDefinition(
         key="inps.acconto_method",
-        group="INPS",
-        label="INPS acconto method",
-        description="Select the method used for INPS saldo and acconti.",
+        group="inps",
         kind=SettingKind.SELECT,
         default_json='"previsionale"',
         choices=(ACCONTO_STORICO, ACCONTO_PREVISIONALE),
     ),
     SettingDefinition(
         key="income.include_net_fees",
-        group="Income and expenses",
-        label="Include net professional fees",
-        description="Treat invoice line net fees as professional income.",
+        group="income",
         kind=SettingKind.TOGGLE,
         default_json="true",
     ),
     SettingDefinition(
         key="income.include_cassa_rivalsa",
-        group="Income and expenses",
-        label="Include cassa/rivalsa",
-        description="Treat the cassa/rivalsa invoice component as taxable income.",
+        group="income",
         kind=SettingKind.TOGGLE,
         default_json="false",
     ),
     SettingDefinition(
         key="income.include_bollo",
-        group="Income and expenses",
-        label="Include bollo reimbursement",
-        description="Treat the bollo invoice component as taxable income.",
+        group="income",
         kind=SettingKind.TOGGLE,
         default_json="false",
     ),
     SettingDefinition(
         key="income.include_nonrecoverable_iva",
-        group="Income and expenses",
-        label="Include non-recoverable IVA in cost",
-        description="Include the non-recoverable share of expense IVA in deductible cost.",
+        group="income",
         kind=SettingKind.TOGGLE,
         default_json="true",
     ),
     SettingDefinition(
         key="addizionali.regione",
-        group="Addizionali",
-        label="Regione",
-        description="Regione used for the regional addizionale.",
+        group="addizionali",
         kind=SettingKind.TEXT,
         default_json='""',
     ),
     SettingDefinition(
         key="addizionali.comune",
-        group="Addizionali",
-        label="Comune",
-        description="Comune used for the municipal addizionale.",
+        group="addizionali",
         kind=SettingKind.TEXT,
         default_json='""',
     ),
     SettingDefinition(
         key="addizionali.regional_rate_pct",
-        group="Addizionali",
-        label="Regional rate (%)",
-        description="Reviewed regional rate or an explicit placeholder pending PG.",
+        group="addizionali",
         kind=SettingKind.PERCENT,
         default_json='"0"',
     ),
     SettingDefinition(
         key="addizionali.municipal_rate_pct",
-        group="Addizionali",
-        label="Municipal rate (%)",
-        description="Reviewed municipal rate or an explicit placeholder pending PG.",
+        group="addizionali",
         kind=SettingKind.PERCENT,
         default_json='"0"',
     ),
     SettingDefinition(
+        key="addizionali.regional_exemption_eur",
+        group="addizionali",
+        kind=SettingKind.MONEY_EUR,
+        default_json='"0"',
+    ),
+    SettingDefinition(
+        key="addizionali.municipal_exemption_eur",
+        group="addizionali",
+        kind=SettingKind.MONEY_EUR,
+        default_json='"0"',
+    ),
+    SettingDefinition(
         key="acconti.irpef_method",
-        group="Acconti",
-        label="IRPEF acconto method",
-        description="Select storico or previsionale for direct-tax acconti.",
+        group="acconti",
         kind=SettingKind.SELECT,
         default_json='"previsionale"',
         choices=(ACCONTO_STORICO, ACCONTO_PREVISIONALE),
     ),
     SettingDefinition(
         key="impatriati.enabled",
-        group="Impatriati",
-        label="Enable impatriati scenario",
-        description="Apply a reviewed impatriati direct-tax scenario. Eligibility is not inferred.",
+        group="impatriati",
+        kind=SettingKind.TOGGLE,
+        default_json="false",
+    ),
+    SettingDefinition(
+        key="impatriati.eligibility_confirmed",
+        group="impatriati",
         kind=SettingKind.TOGGLE,
         default_json="false",
     ),
     SettingDefinition(
         key="impatriati.inclusion_pct",
-        group="Impatriati",
-        label="Impatriati taxable inclusion (%)",
-        description="Professional tax base inclusion percentage supplied by PG.",
+        group="impatriati",
         kind=SettingKind.PERCENT,
         default_json='"100"',
     ),
     SettingDefinition(
         key="impatriati.income_cap_eur",
-        group="Impatriati",
-        label="Impatriati annual income cap (EUR)",
-        description="Annual cap supplied by PG; zero means no cap is configured.",
+        group="impatriati",
+        kind=SettingKind.MONEY_EUR,
+        default_json='"0"',
+    ),
+    SettingDefinition(
+        key="planning.horizon_months",
+        group="planning",
+        kind=SettingKind.INTEGER,
+        default_json="12",
+    ),
+    SettingDefinition(
+        key="planning.collection_lag_days",
+        group="planning",
+        kind=SettingKind.INTEGER,
+        default_json="30",
+    ),
+    SettingDefinition(
+        key="planning.safety_buffer_eur",
+        group="planning",
+        kind=SettingKind.MONEY_EUR,
+        default_json='"0"',
+    ),
+    SettingDefinition(
+        key="planning.owner_draw_monthly_eur",
+        group="planning",
         kind=SettingKind.MONEY_EUR,
         default_json='"0"',
     ),

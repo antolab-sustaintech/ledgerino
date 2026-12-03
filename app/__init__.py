@@ -1,0 +1,1 @@
+"""Ledgerino Streamlit application."""

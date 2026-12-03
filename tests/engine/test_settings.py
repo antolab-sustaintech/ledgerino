@@ -25,12 +25,13 @@ def test_catalog_keys_are_unique_and_every_default_is_unverified() -> None:
     keys = [definition.key for definition in SETTINGS_CATALOG]
     assert len(keys) == len(set(keys))
     assert settings_groups() == (
-        "IVA",
-        "INPS",
-        "Income and expenses",
-        "Addizionali",
-        "Acconti",
-        "Impatriati",
+        "iva",
+        "inps",
+        "income",
+        "addizionali",
+        "acconti",
+        "impatriati",
+        "planning",
     )
     states = default_settings()
     assert set(states) == set(keys)
@@ -60,12 +61,10 @@ def test_select_defaults_and_options_are_validated() -> None:
     with pytest.raises(SettingsError, match="invalid default"):
         SettingDefinition(
             key="test.select",
-            group="Test",
-            label="Select",
-            description="Test",
+            group="test",
             kind=SettingKind.SELECT,
             default_json='"bad"',
-            choices=(SettingOption("ok", "OK"),),
+            choices=(SettingOption("ok", "option.test.ok"),),
         )
 
 

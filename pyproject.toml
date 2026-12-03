@@ -28,7 +28,10 @@ py-modules = ["rulebook"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["engine*", "db*", "tools*"]
+include = ["engine*", "db*", "tools*", "app*"]
+
+[tool.setuptools.package-data]
+app = ["locales/*.yaml"]
 
 [tool.pytest.ini_options]
 addopts = "-q"

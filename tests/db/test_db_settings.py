@@ -24,7 +24,7 @@ def repo(tmp_path: Path) -> Repository:
 
 def test_settings_default_to_unverified_and_round_trip(repo: Repository) -> None:
     states = load_settings(repo)
-    assert len(states) == 18
+    assert len(states) == 26
     assert all(state.status is ReviewStatus.UNKNOWN for state in states.values())
 
     confirmed = replace(
